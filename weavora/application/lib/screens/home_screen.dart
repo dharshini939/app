@@ -24,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openExploreWithCategory(String category) {
     setState(() {
       _exploreCategory = category;
-      _selectedIndex = 1;
+      _selectedIndex = 2;
     });
   }
 
@@ -34,9 +34,21 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _currentUser = result['user'] as UserModel;
         _authToken = result['token'] as String?;
-        _selectedIndex = 3;
+        _selectedIndex = 1;
       });
     }
+  }
+
+  void _openAboutScreen() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('About Weavora')),
+          body: const _AboutTab(),
+        ),
+      ),
+    );
   }
 
   Future<void> _openEditProfile() async {
@@ -99,6 +111,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'About Weavora',
+            onPressed: _openAboutScreen,
+            icon: const Icon(Icons.info_outline_rounded),
+          ),
           if (_currentUser != null)
             IconButton(
               tooltip: 'Logout',
@@ -110,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: TextButton.icon(
               onPressed: _currentUser == null
                   ? () => _openAuthRoute('/login')
-                  : () => setState(() => _selectedIndex = 3),
+                  : () => setState(() => _selectedIndex = 4),
               icon: Icon(
                 _currentUser == null ? Icons.login_rounded : Icons.verified_user_rounded,
                 size: 18,
@@ -127,7 +144,18 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _selectedIndex,
         children: [
-          _HomeTab(onExplore: () => setState(() => _selectedIndex = 1)),
+          _HomeTab(
+            onExplore: () => setState(() => _selectedIndex = 2),
+            onDashboard: () => setState(() => _selectedIndex = 1),
+          ),
+          _DashboardTab(
+            currentUser: _currentUser,
+            onNavigateTab: (index) => setState(() => _selectedIndex = index),
+            onSelectCategory: _openExploreWithCategory,
+            onOpenLogin: () => _openAuthRoute('/login'),
+            onEditProfile: _openEditProfile,
+            onOpenAbout: _openAboutScreen,
+          ),
           _ExploreTab(
             selectedCategory: _exploreCategory,
             onCategoryChanged: (cat) => setState(() => _exploreCategory = cat),
@@ -141,7 +169,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onSignOut: () => _signOut(),
             onSignOutAll: () => _signOut(allDevices: true),
           ),
-          const _AboutTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -155,6 +182,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded, color: AppTheme.primary),
             label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard_rounded, color: AppTheme.primary),
+            label: 'Dashboard',
           ),
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
@@ -171,11 +203,6 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIcon: Icon(Icons.person_rounded, color: AppTheme.primary),
             label: 'Profile',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.info_outline_rounded),
-            selectedIcon: Icon(Icons.info_rounded, color: AppTheme.primary),
-            label: 'About',
-          ),
         ],
       ),
     );
@@ -184,8 +211,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _HomeTab extends StatelessWidget {
   final VoidCallback onExplore;
+  final VoidCallback onDashboard;
 
-  const _HomeTab({required this.onExplore});
+  const _HomeTab({required this.onExplore, required this.onDashboard});
 
   @override
   Widget build(BuildContext context) {
@@ -240,14 +268,29 @@ class _HomeTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AppTheme.primary,
-                ),
-                onPressed: onExplore,
-                icon: const Icon(Icons.explore_rounded, size: 18),
-                label: const Text('Explore Heritage'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppTheme.primary,
+                    ),
+                    onPressed: onExplore,
+                    icon: const Icon(Icons.explore_rounded, size: 18),
+                    label: const Text('Explore Heritage'),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white54),
+                    ),
+                    onPressed: onDashboard,
+                    icon: const Icon(Icons.dashboard_rounded, size: 18),
+                    label: const Text('Open Dashboard'),
+                  ),
+                ],
               ),
             ],
           ),
@@ -291,6 +334,154 @@ class _HomeTab extends StatelessWidget {
           iconColor: AppTheme.secondary,
           iconBackground: AppTheme.secondarySoft,
           tag: 'Traditions',
+        ),
+      ],
+    );
+  }
+}
+
+class _DashboardTab extends StatelessWidget {
+  final UserModel? currentUser;
+  final ValueChanged<int> onNavigateTab;
+  final ValueChanged<String> onSelectCategory;
+  final VoidCallback onOpenLogin;
+  final VoidCallback onEditProfile;
+  final VoidCallback onOpenAbout;
+
+  const _DashboardTab({
+    required this.currentUser,
+    required this.onNavigateTab,
+    required this.onSelectCategory,
+    required this.onOpenLogin,
+    required this.onEditProfile,
+    required this.onOpenAbout,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const categories = [
+      ('Crafts', 'Handloom & Textiles', Icons.texture_rounded),
+      ('Sites', 'Sacred Sites', Icons.temple_hindu_rounded),
+      ('Folk Arts', 'Folk Arts', Icons.music_note_rounded),
+      ('Culinary', 'Culinary Roots', Icons.restaurant_rounded),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: AppTheme.primarySoft,
+                      child: Icon(
+                        currentUser != null ? Icons.verified_user_rounded : Icons.person_outline_rounded,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            currentUser != null ? 'Welcome, ${currentUser!.fullName}' : 'Weavora Dashboard',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            currentUser != null
+                                ? '${currentUser!.region.isNotEmpty ? currentUser!.region : "Global"} · ${currentUser!.interest}'
+                                : 'Sign in to personalize your archive and curator profile.',
+                            style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: currentUser != null ? onEditProfile : onOpenLogin,
+                      icon: Icon(currentUser != null ? Icons.edit_rounded : Icons.login_rounded, size: 17),
+                      label: Text(currentUser != null ? 'Edit Profile' : 'Sign In'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => onNavigateTab(2),
+                      icon: const Icon(Icons.explore_rounded, size: 17),
+                      label: const Text('Explore'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onOpenAbout,
+                      icon: const Icon(Icons.info_outline_rounded, size: 17),
+                      label: const Text('About'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        const Row(
+          children: [
+            Expanded(child: _MetricTile(label: 'Stories', value: '55', note: 'Archive entries')),
+            SizedBox(width: 12),
+            Expanded(child: _MetricTile(label: 'Categories', value: '4', note: 'Heritage pillars')),
+          ],
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Categories',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: categories
+              .map(
+                (cat) => ActionChip(
+                  avatar: Icon(cat.$3, size: 18, color: AppTheme.primary),
+                  label: Text(cat.$2),
+                  onPressed: () => onSelectCategory(cat.$1),
+                ),
+              )
+              .toList(),
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Featured Content',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+        ),
+        const SizedBox(height: 10),
+        const WeavoraCard(
+          title: 'Kanchipuram Silk Weaving',
+          subtitle: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
+          icon: Icons.texture_rounded,
+          tag: 'Crafts',
+        ),
+        const WeavoraCard(
+          title: 'Stepwells & Stone Heritage',
+          subtitle: 'Architectural water sanctuaries showcasing intricate geometric craftsmanship.',
+          icon: Icons.account_balance_rounded,
+          iconColor: AppTheme.warning,
+          iconBackground: AppTheme.warningSoft,
+          tag: 'Sites',
         ),
       ],
     );

@@ -14,6 +14,15 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> fetchDashboard({String? token}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/dashboard');
+    final response = await _client.get(
+      uri,
+      headers: token != null ? {'Authorization': 'Bearer $token'} : {},
+    );
+    return _decodeResponse(response);
+  }
+
   Future<Map<String, dynamic>> register({
     required String fullName,
     required String username,

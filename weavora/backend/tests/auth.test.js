@@ -8,8 +8,9 @@ import {
   logoutAll,
   register,
 } from '../src/controllers/auth.controller.js';
+import { getDashboard } from '../src/controllers/dashboard.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
-import { requireAuth } from '../src/middleware/auth.middleware.js';
+import { optionalAuth, requireAuth } from '../src/middleware/auth.middleware.js';
 import { UserModel } from '../src/models/user.model.js';
 import {
   resetSecurityState,
@@ -305,5 +306,27 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(updateRes.body.user.username, 'ananya_loom');
     assert.equal(updateRes.body.user.region, 'Madurai, Tamil Nadu');
     assert.match(updateRes.body.user.bio, /handloom weaving/i);
+  });
+
+  it('serves dashboard content, categories, quick actions, and optional user context', () => {
+    const guestReq = { headers: {} };
+    optionalAuth(guestReq, createMockRes(), () => {});
+    const guestDashRes = createMockRes();
+    getDashboard(guestReq, guestDashRes);
+    assert.equal(guestDashRes.statusCode, 200);
+    assert.equal(guestDashRes.body.user, null);
+    assert.equal(guestDashRes.body.categories.length, 4);
+    assert.ok(guestDashRes.body.featuredContent.length >= 4);
+    assert.equal(guestDashRes.body.stats.activeSessions, 0);
+
+    const regRes = registerSampleUser();
+    const authReq = { headers: { authorization: `Bearer ${regRes.body.token}` } };
+    optionalAuth(authReq, createMockRes(), () => {});
+    const authDashRes = createMockRes();
+    getDashboard(authReq, authDashRes);
+    assert.equal(authDashRes.statusCode, 200);
+    assert.equal(authDashRes.body.user.email, 'ananya@weavora.local');
+    assert.equal(authDashRes.body.stats.activeSessions, 1);
+    assert.ok(authDashRes.body.quickActions.some((a) => a.id === 'explore'));
   });
 });

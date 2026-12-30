@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Navbar, { NAV_ITEMS } from './components/Navbar.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import CategoriesPage from './pages/CategoriesPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import ExplorePage from './pages/ExplorePage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -82,6 +83,13 @@ export default function App() {
         {activeTab === 'home' && (
           <HomePage
             health={health}
+            onNavigate={setActiveTab}
+            onSelectCategory={handleOpenCategory}
+          />
+        )}
+        {activeTab === 'dashboard' && (
+          <DashboardPage
+            currentUser={currentUser}
             onNavigate={setActiveTab}
             onSelectCategory={handleOpenCategory}
           />

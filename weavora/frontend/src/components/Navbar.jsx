@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   CloseIcon,
   CompassIcon,
+  DashboardIcon,
   GridIcon,
   HomeIcon,
   InfoIcon,
@@ -13,6 +14,7 @@ import {
 
 export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: HomeIcon },
+  { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
   { id: 'explore', label: 'Explore', icon: CompassIcon },
   { id: 'categories', label: 'Categories', icon: GridIcon },
   { id: 'profile', label: 'Profile', icon: UserIcon },

@@ -67,6 +67,10 @@ export function fetchHealth() {
   return request('/health');
 }
 
+export function fetchDashboard() {
+  return request('/dashboard');
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',
