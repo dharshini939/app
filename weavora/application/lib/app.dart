@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -9,7 +10,7 @@ class WeavoraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Weavora',
+      title: AppConfig.appFullName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialRoute: '/',

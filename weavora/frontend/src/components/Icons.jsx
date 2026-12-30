@@ -1,20 +1,33 @@
-export function WeavoraLogo({ size = 30 }) {
+export function WeavoraLogo({ size = 32 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="weavora-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4F46E5" />
+        <linearGradient id="weavora-bg" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1E1B4B" />
+          <stop offset="52%" stopColor="#4F46E5" />
           <stop offset="100%" stopColor="#0EA5E9" />
         </linearGradient>
+        <linearGradient id="weavora-gold" x1="34" y1="38" x2="86" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
       </defs>
-      <rect width="36" height="36" rx="10" fill="url(#weavora-grad)" />
+      <rect width="120" height="120" rx="28" fill="url(#weavora-bg)" />
+      <circle cx="60" cy="60" r="42" stroke="rgba(255,255,255,0.18)" strokeWidth="2" />
       <path
-        d="M9.5 12.5L14 23.5L18 14.5L22 23.5L26.5 12.5"
+        d="M27 39L43.5 81L60 46L76.5 81L93 39"
         stroke="#FFFFFF"
-        strokeWidth="2.5"
+        strokeWidth="8.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <path
+        d="M36 62C47 76 54 76 60 63C66 50 73 50 84 62"
+        stroke="url(#weavora-gold)"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
+      <polygon points="60,25 65,30 60,35 55,30" fill="#FDE68A" />
     </svg>
   );
 }
