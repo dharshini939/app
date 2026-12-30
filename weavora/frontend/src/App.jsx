@@ -24,7 +24,7 @@ export default function App() {
         {activeTab === 'auth' && <AuthPage />}
       </main>
       <footer className="app-footer">
-        Weavora Platform · Phase 2 UI/UX Design System
+        Weavora · Preserving Culture, Craft &amp; Living Heritage
       </footer>
     </div>
   );

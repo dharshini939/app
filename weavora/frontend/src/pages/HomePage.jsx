@@ -1,40 +1,71 @@
 import {
   ArrowRightIcon,
-  DatabaseIcon,
+  CompassIcon,
+  GlobeIcon,
+  HeartHandshakeIcon,
+  HeritageWeaveMotif,
+  LandmarkIcon,
   LayersIcon,
-  ServerIcon,
-  SmartphoneIcon,
+  MusicIcon,
   SparklesIcon,
 } from '../components/Icons.jsx';
 
-const ARCHITECTURE_LAYERS = [
+const HERITAGE_PURPOSE = [
   {
-    title: 'Frontend Web',
-    badge: 'React + Vite',
-    description: 'Responsive web workspace with unified design tokens, SVG icons, and live API telemetry.',
+    title: 'Preserve Living Memory',
+    description:
+      'Safeguard regional weaving patterns, oral folklore, ancestral techniques, and historical records so timeless traditions remain accessible.',
+    icon: LandmarkIcon,
+    tone: '',
+  },
+  {
+    title: 'Empower Local Artisans',
+    description:
+      'Connect master weavers, craftspeople, and cultural stewards with a global audience that values authenticity and provenance.',
+    icon: HeartHandshakeIcon,
+    tone: 'amber',
+  },
+  {
+    title: 'Bridge Generations',
+    description:
+      'Translate rich cultural stories into modern, interactive web and mobile experiences that inspire curiosity in younger generations.',
+    icon: GlobeIcon,
+    tone: 'teal',
+  },
+];
+
+const HERITAGE_PILLARS = [
+  {
+    title: 'Handloom & Traditional Crafts',
+    badge: 'Artisans',
+    description:
+      'Regional textiles, natural dyeing, pottery, brasswork, and centuries-old loom techniques passed down through family lineages.',
     icon: LayersIcon,
     tone: '',
   },
   {
-    title: 'Backend API',
-    badge: 'Node + Express',
-    description: 'Modular REST controllers, auth endpoints, CORS middleware, and structured error handling.',
-    icon: ServerIcon,
+    title: 'Monuments & Sacred Sites',
+    badge: 'Architecture',
+    description:
+      'Historical temples, stepwells, stone carvings, and architectural marvels documented with cultural context and preservation notes.',
+    icon: LandmarkIcon,
+    tone: 'amber',
+  },
+  {
+    title: 'Festivals, Music & Folk Arts',
+    badge: 'Traditions',
+    description:
+      'Seasonal celebrations, classical rhythms, regional theatre, and folk dances that bring communities together across regions.',
+    icon: MusicIcon,
     tone: 'teal',
   },
   {
-    title: 'Database Layer',
-    badge: 'SQLite / Postgres',
-    description: 'Relational schema covering users, sessions, workspaces, and audit logs with seed data.',
-    icon: DatabaseIcon,
+    title: 'Culinary & Community Roots',
+    badge: 'Heritage',
+    description:
+      'Heirloom recipes, indigenous ingredients, harvest customs, and shared stories from neighborhood kitchens and cultural festivals.',
+    icon: CompassIcon,
     tone: 'green',
-  },
-  {
-    title: 'Mobile & Desktop',
-    badge: 'Flutter M3',
-    description: 'Cross-platform Material 3 client synchronized with Weavora palette, typography, and routes.',
-    icon: SmartphoneIcon,
-    tone: 'amber',
   },
 ];
 
@@ -43,76 +74,136 @@ export default function HomePage({ health, onNavigate }) {
 
   return (
     <div>
-      <section className="hero-card">
-        <div>
+      {/* Hero Section */}
+      <section className="hero-card hero-editorial">
+        <div className="hero-copy">
           <span className="hero-eyebrow">
             <SparklesIcon />
-            Weavora Platform · Phase 2 UI/UX
+            Culture &amp; Heritage Platform
           </span>
-          <h1 className="hero-title">Design-first full-stack workspace, unified across every screen.</h1>
+          <h1 className="hero-title">Weaving living heritage into a connected digital future.</h1>
           <p className="hero-subtitle">
-            Consistent Indigo & Cyan visual language, clear typography, and modular layouts connecting your
-            web client, API service, relational database, and Flutter app.
+            <strong>Weavora</strong> celebrates the threads of culture, craft, and history that bind communities
+            together. From handloom artisans and architectural landmarks to folk arts and ancestral stories, Weavora
+            preserves our shared heritage for generations to come.
           </p>
+
+          <div className="hero-actions" style={{ marginTop: '1.35rem' }}>
+            <button type="button" className="btn btn-hero-light" onClick={() => onNavigate('workspaces')}>
+              <span>Explore Heritage Collections</span>
+              <ArrowRightIcon />
+            </button>
+            <button type="button" className="btn btn-hero-ghost" onClick={() => onNavigate('auth')}>
+              Contribute a Story
+            </button>
+          </div>
         </div>
 
-        <div className="hero-actions">
-          <button type="button" className="btn btn-hero-light" onClick={() => onNavigate('workspaces')}>
-            <span>Explore Workspaces</span>
-            <ArrowRightIcon />
-          </button>
-          <button type="button" className="btn btn-hero-ghost" onClick={() => onNavigate('auth')}>
-            Sign In
-          </button>
+        <div className="hero-visual">
+          <HeritageWeaveMotif />
+          <div className="hero-visual-caption">
+            <span>Every thread holds a story</span>
+            <small>Crafts · Landmarks · Folklore · Community</small>
+          </div>
         </div>
       </section>
 
-      <section className="metrics-grid" aria-label="Platform summary">
+      {/* Impact Metrics */}
+      <section className="metrics-grid" aria-label="Cultural heritage highlights">
         <div className="metric-card">
-          <div className="metric-label">Architecture Layers</div>
-          <div className="metric-value">4 / 4</div>
-          <div className="metric-hint">Frontend · Backend · DB · App</div>
+          <div className="metric-label">Heritage Pillars</div>
+          <div className="metric-value">4 Core</div>
+          <div className="metric-hint">Crafts · Sites · Arts · Roots</div>
         </div>
         <div className="metric-card">
-          <div className="metric-label">Backend Gateway</div>
+          <div className="metric-label">Cultural Purpose</div>
+          <div className="metric-value">Living Archive</div>
+          <div className="metric-hint">Open preservation &amp; storytelling</div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-label">Community Access</div>
+          <div className="metric-value">Web + Mobile</div>
+          <div className="metric-hint">Synchronized Weavora experience</div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-label">Archive Service</div>
           <div className="metric-value">{apiState}</div>
-          <div className="metric-hint">{health?.database ? `Engine: ${health.database}` : 'Port 5000 ready'}</div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-label">Schema Tables</div>
-          <div className="metric-value">4 Tables</div>
-          <div className="metric-hint">Users · Sessions · Workspaces · Logs</div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-label">Design System</div>
-          <div className="metric-value">M3 + Web</div>
-          <div className="metric-hint">Synchronized tokens & icons</div>
+          <div className="metric-hint">{health?.database ? `Storage: ${health.database}` : 'Ready for sync'}</div>
         </div>
       </section>
 
+      {/* Purpose Section */}
       <div className="section-header">
         <div>
-          <h2 className="section-title">System Architecture</h2>
-          <p className="section-subtitle">Each layer shares consistent naming, configuration, and visual standards.</p>
+          <h2 className="section-title">Our Culture &amp; Heritage Purpose</h2>
+          <p className="section-subtitle">
+            Why Weavora exists: honoring the craftsmanship, memory, and identity of diverse communities.
+          </p>
         </div>
       </div>
 
       <section className="card-grid">
-        {ARCHITECTURE_LAYERS.map((layer) => {
-          const Icon = layer.icon;
+        {HERITAGE_PURPOSE.map((item) => {
+          const Icon = item.icon;
           return (
-            <article key={layer.title} className="card">
-              <div className={`card-icon ${layer.tone}`}>
+            <article key={item.title} className="card">
+              <div className={`card-icon ${item.tone}`}>
                 <Icon />
               </div>
               <div className="card-title-row">
-                <h3>{layer.title}</h3>
-                <span className="tag-pill">{layer.badge}</span>
+                <h3>{item.title}</h3>
               </div>
-              <p>{layer.description}</p>
+              <p>{item.description}</p>
             </article>
           );
         })}
+      </section>
+
+      {/* Heritage Pillars */}
+      <div className="section-header">
+        <div>
+          <h2 className="section-title">Pillars of Cultural Discovery</h2>
+          <p className="section-subtitle">
+            Curated categories designed to document and celebrate heritage across regions.
+          </p>
+        </div>
+      </div>
+
+      <section className="card-grid">
+        {HERITAGE_PILLARS.map((pillar) => {
+          const Icon = pillar.icon;
+          return (
+            <article key={pillar.title} className="card">
+              <div className={`card-icon ${pillar.tone}`}>
+                <Icon />
+              </div>
+              <div className="card-title-row">
+                <h3>{pillar.title}</h3>
+                <span className="tag-pill">{pillar.badge}</span>
+              </div>
+              <p>{pillar.description}</p>
+            </article>
+          );
+        })}
+      </section>
+
+      {/* Closing CTA */}
+      <section className="cta-banner">
+        <div>
+          <h2>Help keep living traditions vibrant.</h2>
+          <p>
+            Browse curated heritage spaces or sign in to document regional artisans, monuments, and cultural stories.
+          </p>
+        </div>
+        <div className="hero-actions">
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate('workspaces')}>
+            <span>Browse Collections</span>
+            <ArrowRightIcon />
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('auth')}>
+            Sign In
+          </button>
+        </div>
       </section>
     </div>
   );

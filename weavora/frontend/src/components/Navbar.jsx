@@ -1,8 +1,8 @@
 import { DashboardIcon, LayersIcon, ShieldIcon, WeavoraLogo } from './Icons.jsx';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: DashboardIcon },
-  { id: 'workspaces', label: 'Workspaces', icon: LayersIcon },
+  { id: 'overview', label: 'Home', icon: DashboardIcon },
+  { id: 'workspaces', label: 'Collections', icon: LayersIcon },
   { id: 'auth', label: 'Sign In', icon: ShieldIcon },
 ];
 
@@ -15,7 +15,7 @@ export default function Navbar({ activeTab, onSelectTab, health }) {
         <div className="brand-group" onClick={() => onSelectTab('overview')} role="button" tabIndex={0}>
           <WeavoraLogo size={32} />
           <span className="brand-name">Weavora</span>
-          <span className="brand-tag">Phase 2 UI</span>
+          <span className="brand-tag">Culture &amp; Heritage</span>
         </div>
 
         <nav className="nav-links" aria-label="Primary navigation">
@@ -38,7 +38,7 @@ export default function Navbar({ activeTab, onSelectTab, health }) {
         <div className="nav-actions">
           <span className={`status-pill ${isOnline ? 'online' : 'offline'}`}>
             <span className="status-dot" />
-            {isOnline ? `API Online (${health.database})` : 'API Offline'}
+            {isOnline ? `Archive API Live` : 'API Standby'}
           </span>
         </div>
       </div>
