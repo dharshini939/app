@@ -1,0 +1,16 @@
+{
+  "name": "weavora-backend",
+  "version": "0.1.0",
+  "description": "Weavora Phase 1 backend REST API",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}
