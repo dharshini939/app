@@ -56,6 +56,17 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> fetchTraditionalFoods({String region = 'All', String query = ''}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/foods').replace(
+      queryParameters: {
+        if (region != 'All') 'region': region,
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+    final response = await _client.get(uri);
+    return _decodeResponse(response);
+  }
+
   Future<Map<String, dynamic>> register({
     required String fullName,
     required String username,

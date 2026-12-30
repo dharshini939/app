@@ -260,3 +260,16 @@ export function FestivalsIcon() {
     </svg>
   );
 }
+
+export function FoodIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M3 12h18" />
+      <path d="M5 12a7 7 0 0 0 14 0" />
+      <path d="M8 21h8" />
+      <path d="M12 19v2" />
+      <path d="M9 7c0-1 .8-1.5.8-2.5" />
+      <path d="M14 7c0-1 .8-1.5.8-2.5" />
+    </svg>
+  );
+}

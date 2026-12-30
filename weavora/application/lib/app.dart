@@ -5,6 +5,7 @@ import 'screens/festivals_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/traditional_food_screen.dart';
 import 'screens/village_traditions_screen.dart';
 
 class WeavoraApp extends StatelessWidget {
@@ -23,6 +24,7 @@ class WeavoraApp extends StatelessWidget {
         '/register': (_) => const RegisterScreen(),
         '/village-traditions': (_) => const VillageTraditionsScreen(),
         '/festivals': (_) => const FestivalsScreen(),
+        '/traditional-food': (_) => const TraditionalFoodScreen(),
       },
     );
   }

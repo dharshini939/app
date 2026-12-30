@@ -10,6 +10,7 @@ import {
 } from '../src/controllers/auth.controller.js';
 import { getDashboard } from '../src/controllers/dashboard.controller.js';
 import { listFestivals } from '../src/controllers/festivals.controller.js';
+import { listTraditionalFoods } from '../src/controllers/foods.controller.js';
 import { listHeritageEntries } from '../src/controllers/heritage.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
 import { listVillageTraditions } from '../src/controllers/village.controller.js';
@@ -385,5 +386,26 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(searchRes.statusCode, 200);
     assert.equal(searchRes.body.festivals.length, 1);
     assert.match(searchRes.body.festivals[0].name, /Pongal/i);
+  });
+
+  it('serves traditional foods, regional dishes, recipes, and food culture', () => {
+    const allRes = createMockRes();
+    listTraditionalFoods({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.equal(allRes.body.regions.length, 6);
+    assert.ok(allRes.body.principles.length >= 4);
+    assert.ok(allRes.body.dishes.length >= 6);
+
+    const southRes = createMockRes();
+    listTraditionalFoods({ query: { region: 'South India' } }, southRes);
+    assert.equal(southRes.statusCode, 200);
+    assert.ok(southRes.body.dishes.length >= 2);
+    assert.ok(southRes.body.dishes.every((d) => d.region === 'South India'));
+
+    const searchRes = createMockRes();
+    listTraditionalFoods({ query: { q: 'sattu' } }, searchRes);
+    assert.equal(searchRes.statusCode, 200);
+    assert.equal(searchRes.body.dishes.length, 1);
+    assert.match(searchRes.body.dishes[0].dishName, /Litti Chokha/i);
   });
 });

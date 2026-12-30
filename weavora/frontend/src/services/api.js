@@ -95,6 +95,14 @@ export function fetchFestivals(season = 'All', query = '') {
   return request(`/festivals${qs ? `?${qs}` : ''}`);
 }
 
+export function fetchTraditionalFoods(region = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (region && region !== 'All') params.set('region', region);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/foods${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',

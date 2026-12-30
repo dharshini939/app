@@ -183,8 +183,8 @@ export default function HomePage({ health, onNavigate, onSelectCategory }) {
             <span>Traditional Festivals</span>
             <ArrowRightIcon />
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('village')}>
-            Village Traditions
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('food')}>
+            Traditional Food
           </button>
         </div>
       </section>

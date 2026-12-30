@@ -973,6 +973,14 @@ textarea {
   color: var(--color-text-secondary);
 }
 
+.recipe-list {
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.83rem;
+  color: var(--color-text-secondary);
+}
+
 .mobile-logout-item {
   color: #b91c1c;
   border-color: #fecaca;

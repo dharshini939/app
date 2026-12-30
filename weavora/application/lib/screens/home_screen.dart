@@ -347,6 +347,12 @@ class _HomeTab extends StatelessWidget {
           icon: const Icon(Icons.celebration_rounded, size: 18),
           label: const Text('Explore Traditional Festivals'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/traditional-food'),
+          icon: const Icon(Icons.restaurant_menu_rounded, size: 18),
+          label: const Text('Explore Traditional Food & Recipes'),
+        ),
       ],
     );
   }
@@ -446,6 +452,11 @@ class _DashboardTab extends StatelessWidget {
                       onPressed: () => Navigator.pushNamed(context, '/festivals'),
                       icon: const Icon(Icons.celebration_rounded, size: 17),
                       label: const Text('Festivals'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/traditional-food'),
+                      icon: const Icon(Icons.restaurant_menu_rounded, size: 17),
+                      label: const Text('Food'),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenAbout,

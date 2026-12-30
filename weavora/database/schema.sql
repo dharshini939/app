@@ -84,6 +84,19 @@ CREATE TABLE IF NOT EXISTS traditional_festivals (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS traditional_foods (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  dish_name VARCHAR(180) NOT NULL,
+  region VARCHAR(120) NOT NULL,
+  category VARCHAR(64) NOT NULL,
+  description TEXT NOT NULL,
+  ingredients TEXT NOT NULL,
+  recipe_steps TEXT NOT NULL,
+  food_culture TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id);
@@ -92,3 +105,4 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs (user_id);
 CREATE INDEX IF NOT EXISTS idx_heritage_category ON heritage_entries (category);
 CREATE INDEX IF NOT EXISTS idx_village_pillar ON village_traditions (pillar);
 CREATE INDEX IF NOT EXISTS idx_festivals_season ON traditional_festivals (season);
+CREATE INDEX IF NOT EXISTS idx_foods_region ON traditional_foods (region);

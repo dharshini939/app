@@ -8,6 +8,7 @@ import FestivalsPage from './pages/FestivalsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import TraditionalFoodPage from './pages/TraditionalFoodPage.jsx';
 import VillageTraditionsPage from './pages/VillageTraditionsPage.jsx';
 import {
   clearStoredToken,
@@ -99,6 +100,7 @@ export default function App() {
         {activeTab === 'explore' && <ExplorePage initialCategory={exploreCategory} />}
         {activeTab === 'village' && <VillageTraditionsPage />}
         {activeTab === 'festivals' && <FestivalsPage />}
+        {activeTab === 'food' && <TraditionalFoodPage />}
         {activeTab === 'categories' && (
           <CategoriesPage onSelectCategory={handleOpenCategory} />
         )}
