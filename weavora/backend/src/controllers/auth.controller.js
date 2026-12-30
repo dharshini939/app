@@ -1,23 +1,16 @@
-import crypto from 'node:crypto';
 import { UserModel } from '../models/user.model.js';
+import {
+  checkLoginLock,
+  clearLoginFailures,
+  hashPassword,
+  recordFailedLogin,
+  revokeToken,
+  signToken,
+  verifyPassword,
+} from '../utils/auth.security.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
-
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
-
-function verifyPassword(password, storedHash) {
-  const [salt, keyHex] = String(storedHash || '').split(':');
-  if (!salt || !keyHex) return false;
-  const derived = crypto.scryptSync(password, salt, 64);
-  const keyBuf = Buffer.from(keyHex, 'hex');
-  if (derived.length !== keyBuf.length) return false;
-  return crypto.timingSafeEqual(derived, keyBuf);
-}
 
 function sanitizeUser(user) {
   return {
@@ -29,6 +22,7 @@ function sanitizeUser(user) {
     region: user.region,
     interest: user.interest,
     role: user.role,
+    lastLoginAt: user.lastLoginAt,
     createdAt: user.createdAt,
   };
 }
@@ -83,29 +77,113 @@ export function register(req, res) {
     passwordHash: hashPassword(String(password)),
   });
 
+  const session = signToken({
+    sub: user.id,
+    email: user.email,
+    username: user.username,
+    role: user.role,
+  });
+
   return res.status(201).json({
     message: 'Account registered successfully.',
     user: sanitizeUser(user),
-    token: `weavora-token-${user.id}`,
+    token: session.token,
+    expiresAt: session.expiresAt,
   });
 }
 
 /**
- * Authenticates an existing Weavora user.
+ * Authenticates an existing Weavora user via email or username with brute-force protection.
  */
 export function login(req, res) {
-  const { email, password } = req.body || {};
-  if (!email || !password) {
-    return res.status(400).json({ message: 'Email and password are required.' });
+  const { identifier, email, password, rememberMe = false } = req.body || {};
+  const loginId = String(identifier || email || '').trim();
+
+  if (!loginId || !password) {
+    return res.status(400).json({
+      message: 'Email or username and password are required.',
+    });
   }
 
-  const user = UserModel.findByEmail(email);
-  if (!user || !verifyPassword(String(password), user.passwordHash)) {
-    return res.status(401).json({ message: 'Invalid email or password.' });
+  if (loginId.includes('@') && !EMAIL_PATTERN.test(loginId)) {
+    return res.status(400).json({ message: 'Please enter a valid email address.' });
   }
+
+  if (!loginId.includes('@') && !USERNAME_PATTERN.test(loginId)) {
+    return res.status(400).json({ message: 'Please enter a valid username or email address.' });
+  }
+
+  if (String(password).length < 8) {
+    return res.status(400).json({ message: 'Password must be at least 8 characters.' });
+  }
+
+  const lockState = checkLoginLock(loginId);
+  if (lockState.locked) {
+    return res.status(429).json({
+      message: `Too many failed login attempts. Try again in ${lockState.retryAfterSeconds} seconds.`,
+      retryAfterSeconds: lockState.retryAfterSeconds,
+    });
+  }
+
+  const user = UserModel.findByIdentifier(loginId);
+  if (!user || !verifyPassword(String(password), user.passwordHash)) {
+    const status = recordFailedLogin(loginId);
+    if (status.locked) {
+      return res.status(429).json({
+        message: 'Too many failed login attempts. Account sign-in temporarily locked for 15 minutes.',
+        retryAfterSeconds: 900,
+      });
+    }
+    return res.status(401).json({
+      message: 'Invalid email/username or password.',
+      remainingAttempts: status.remainingAttempts,
+    });
+  }
+
+  if (!user.isActive) {
+    return res.status(403).json({ message: 'This account has been deactivated.' });
+  }
+
+  clearLoginFailures(loginId);
+  UserModel.updateLastLogin(user.id);
+
+  const ttlSeconds = rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24;
+  const session = signToken(
+    {
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
+    },
+    { expiresInSeconds: ttlSeconds }
+  );
 
   return res.json({
+    message: 'Signed in successfully.',
     user: sanitizeUser(user),
-    token: `weavora-token-${user.id}`,
+    token: session.token,
+    expiresAt: session.expiresAt,
+    expiresInSeconds: session.expiresInSeconds,
   });
+}
+
+/**
+ * Returns the authenticated user's profile from a verified JWT session.
+ */
+export function getCurrentUser(req, res) {
+  const user = UserModel.findById(req.user?.sub);
+  if (!user) {
+    return res.status(404).json({ message: 'Authenticated user no longer exists.' });
+  }
+  return res.json({ user: sanitizeUser(user) });
+}
+
+/**
+ * Revokes the caller's active JWT session token.
+ */
+export function logout(req, res) {
+  if (req.authPayload?.jti) {
+    revokeToken(req.authPayload.jti, req.authPayload.exp);
+  }
+  return res.json({ message: 'Signed out successfully.' });
 }

@@ -42,6 +42,41 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> login({
+    required String identifier,
+    required String password,
+    bool rememberMe = false,
+  }) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/login');
+    final response = await _client.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'identifier': identifier,
+        'password': password,
+        'rememberMe': rememberMe,
+      }),
+    );
+    return _decodeResponse(response);
+  }
+
+  Future<Map<String, dynamic>> fetchCurrentUser(String token) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/me');
+    final response = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    return _decodeResponse(response);
+  }
+
+  Future<void> logout(String token) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/logout');
+    await _client.post(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+  }
+
   Map<String, dynamic> _decodeResponse(http.Response response) {
     final body = response.body.isNotEmpty
         ? jsonDecode(response.body) as Map<String, dynamic>

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/config/app_config.dart';
 import '../core/theme/app_theme.dart';
+import '../models/user_model.dart';
+import '../services/api_service.dart';
 import '../widgets/weavora_card.dart';
 import '../widgets/weavora_logo.dart';
 
@@ -12,14 +14,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final ApiService _apiService = ApiService();
   int _selectedIndex = 0;
   String _exploreCategory = 'All';
+  UserModel? _currentUser;
+  String? _authToken;
 
   void _openExploreWithCategory(String category) {
     setState(() {
       _exploreCategory = category;
       _selectedIndex = 1;
     });
+  }
+
+  Future<void> _openAuthRoute(String routeName) async {
+    final result = await Navigator.pushNamed(context, routeName);
+    if (result is Map && result['user'] is UserModel) {
+      setState(() {
+        _currentUser = result['user'] as UserModel;
+        _authToken = result['token'] as String?;
+        _selectedIndex = 3;
+      });
+    }
+  }
+
+  Future<void> _signOut() async {
+    final token = _authToken;
+    setState(() {
+      _currentUser = null;
+      _authToken = null;
+    });
+    if (token != null) {
+      try {
+        await _apiService.logout(token);
+      } catch (_) {}
+    }
   }
 
   @override
@@ -38,9 +67,14 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: TextButton.icon(
-              onPressed: () => Navigator.pushNamed(context, '/login'),
-              icon: const Icon(Icons.login_rounded, size: 18),
-              label: const Text('Sign In'),
+              onPressed: _currentUser == null
+                  ? () => _openAuthRoute('/login')
+                  : () => setState(() => _selectedIndex = 3),
+              icon: Icon(
+                _currentUser == null ? Icons.login_rounded : Icons.verified_user_rounded,
+                size: 18,
+              ),
+              label: Text(_currentUser == null ? 'Sign In' : _currentUser!.fullName.split(' ').first),
             ),
           ),
         ],
@@ -58,7 +92,12 @@ class _HomeScreenState extends State<HomeScreen> {
             onCategoryChanged: (cat) => setState(() => _exploreCategory = cat),
           ),
           _CategoriesTab(onSelectCategory: _openExploreWithCategory),
-          _ProfileTab(onOpenLogin: () => Navigator.pushNamed(context, '/login')),
+          _ProfileTab(
+            currentUser: _currentUser,
+            onOpenLogin: () => _openAuthRoute('/login'),
+            onOpenRegister: () => _openAuthRoute('/register'),
+            onSignOut: _signOut,
+          ),
           const _AboutTab(),
         ],
       ),
@@ -327,12 +366,76 @@ class _CategoriesTab extends StatelessWidget {
 }
 
 class _ProfileTab extends StatelessWidget {
+  final UserModel? currentUser;
   final VoidCallback onOpenLogin;
+  final VoidCallback onOpenRegister;
+  final VoidCallback onSignOut;
 
-  const _ProfileTab({required this.onOpenLogin});
+  const _ProfileTab({
+    required this.currentUser,
+    required this.onOpenLogin,
+    required this.onOpenRegister,
+    required this.onSignOut,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (currentUser != null) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 26,
+                    backgroundColor: AppTheme.primarySoft,
+                    child: Icon(Icons.verified_user_rounded, color: AppTheme.primary, size: 28),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          currentUser!.fullName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${currentUser!.username.isNotEmpty ? "@${currentUser!.username} · " : ""}${currentUser!.email}',
+                          style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          WeavoraCard(
+            title: 'Authenticated Session',
+            subtitle: 'Interest: ${currentUser!.interest}${currentUser!.region.isNotEmpty ? " · ${currentUser!.region}" : ""}',
+            icon: Icons.shield_rounded,
+            tag: currentUser!.role,
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: onSignOut,
+            icon: const Icon(Icons.logout_rounded, size: 18),
+            label: const Text('Sign Out'),
+          ),
+        ],
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -382,7 +485,7 @@ class _ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: () => Navigator.pushNamed(context, '/register'),
+          onPressed: onOpenRegister,
           icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
           label: const Text('Create New Account'),
         ),

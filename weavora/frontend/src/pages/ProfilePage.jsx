@@ -1,24 +1,62 @@
 import { useState } from 'react';
-import { LayersIcon, UserIcon, WeavoraLogo } from '../components/Icons.jsx';
+import { ArrowRightIcon, LayersIcon, ShieldIcon, UserIcon, WeavoraLogo } from '../components/Icons.jsx';
 import { loginUser } from '../services/api.js';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
+
 export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onGoToRegister }) {
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  function validateLoginInputs() {
+    const trimmedId = identifier.trim();
+    if (!trimmedId) {
+      return 'Please enter your email address or username.';
+    }
+    if (trimmedId.includes('@') && !EMAIL_PATTERN.test(trimmedId)) {
+      return 'Please enter a valid email address.';
+    }
+    if (!trimmedId.includes('@') && !USERNAME_PATTERN.test(trimmedId)) {
+      return 'Username must be 3–30 characters (letters, numbers, or underscores).';
+    }
+    if (!password || password.length < 8) {
+      return 'Password must be at least 8 characters long.';
+    }
+    return null;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setFeedback(null);
-    setSubmitting(true);
 
+    const validationError = validateLoginInputs();
+    if (validationError) {
+      setFeedback({ type: 'error', text: validationError });
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const res = await loginUser({ email, password });
+      const res = await loginUser({
+        identifier: identifier.trim(),
+        password,
+        rememberMe,
+      });
       onAuthSuccess(res.user);
+      setPassword('');
       setFeedback({ type: 'success', text: `Signed in as ${res.user.email}.` });
     } catch (error) {
-      setFeedback({ type: 'error', text: error.message });
+      const remaining = error.payload?.remainingAttempts;
+      const suffix =
+        typeof remaining === 'number' && remaining > 0
+          ? ` (${remaining} attempt${remaining === 1 ? '' : 's'} left before temporary lock)`
+          : '';
+      setFeedback({ type: 'error', text: `${error.message}${suffix}` });
     } finally {
       setSubmitting(false);
     }
@@ -58,10 +96,14 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
           </article>
           <article className="card">
             <div className="card-icon teal">
-              <UserIcon />
+              <ShieldIcon />
             </div>
-            <h3>Community Contributions</h3>
-            <p>Document local traditions and share verified stories with the Weavora archive.</p>
+            <h3>Verified Session</h3>
+            <p>
+              {currentUser.lastLoginAt
+                ? `Authenticated session active (last sign-in: ${new Date(currentUser.lastLoginAt).toLocaleString()}).`
+                : 'Your Weavora account session is authenticated and active.'}
+            </p>
           </article>
         </div>
       </div>
@@ -74,63 +116,67 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
         <div className="auth-header">
           <WeavoraLogo size={44} />
           <h2>Sign In to Weavora</h2>
-          <p>Access your saved cultural stories, collections, and submissions.</p>
+          <p>Authenticate with your email or username to access your curator profile.</p>
         </div>
 
         {feedback && <div className={`alert ${feedback.type}`}>{feedback.text}</div>}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-field">
-            <label className="form-label" htmlFor="profile-email">Email Address</label>
+            <label className="form-label" htmlFor="login-identifier">Email or Username *</label>
             <input
-              id="profile-email"
-              type="email"
+              id="login-identifier"
+              type="text"
               className="text-input"
-              placeholder="curator@weavora.local"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              placeholder="curator@weavora.local or ananya_crafts"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              autoComplete="username"
               required
             />
           </div>
 
           <div className="form-field">
-            <label className="form-label" htmlFor="profile-password">Password</label>
-            <input
-              id="profile-password"
-              type="password"
-              className="text-input"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <label className="form-label" htmlFor="login-password">Password *</label>
+            <div className="password-input-row">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                className="text-input"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="btn btn-secondary toggle-pw-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
+
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+            />
+            <span>Keep me signed in on this device</span>
+          </label>
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
-            {submitting ? 'Signing In...' : 'Sign In'}
+            <span>{submitting ? 'Authenticating...' : 'Sign In'}</span>
+            <ArrowRightIcon />
           </button>
         </form>
 
         <div style={{ marginTop: '0.85rem', display: 'grid', gap: '0.5rem' }}>
           <button type="button" className="btn btn-secondary" onClick={onGoToRegister}>
             New to Weavora? Create Account
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              onAuthSuccess({
-                id: 0,
-                fullName: 'Demo Curator',
-                username: 'demo_curator',
-                email: 'demo@weavora.local',
-                region: 'Chennai, Tamil Nadu',
-                interest: 'Handloom & Crafts',
-                role: 'Community Curator',
-              })
-            }
-          >
-            Preview Demo Profile
           </button>
         </div>
       </div>

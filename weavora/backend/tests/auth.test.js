@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import {
+  getCurrentUser,
+  login,
+  logout,
+  register,
+} from '../src/controllers/auth.controller.js';
+import { requireAuth } from '../src/middleware/auth.middleware.js';
+import { UserModel } from '../src/models/user.model.js';
+import {
+  resetSecurityState,
+  signToken,
+  verifyToken,
+} from '../src/utils/auth.security.js';
+
+function createMockRes() {
+  const res = {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+  };
+  return res;
+}
+
+function registerSampleUser() {
+  const req = {
+    body: {
+      fullName: 'Ananya Krishnan',
+      username: 'ananya_crafts',
+      email: 'ananya@weavora.local',
+      phone: '+91 98765 43210',
+      region: 'Kanchipuram',
+      interest: 'Handloom & Crafts',
+      password: 'Weavora@2026',
+      confirmPassword: 'Weavora@2026',
+    },
+  };
+  const res = createMockRes();
+  register(req, res);
+  return res;
+}
+
+describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
+  beforeEach(() => {
+    UserModel.clear();
+    resetSecurityState();
+  });
+
+  it('registers a user with validated fields and returns a signed JWT', () => {
+    const res = registerSampleUser();
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.body.user.email, 'ananya@weavora.local');
+    assert.equal(res.body.user.username, 'ananya_crafts');
+    assert.equal('passwordHash' in res.body.user, false);
+
+    const claims = verifyToken(res.body.token);
+    assert.equal(claims.sub, res.body.user.id);
+    assert.equal(claims.email, 'ananya@weavora.local');
+  });
+
+  it('rejects duplicate email or username during registration', () => {
+    registerSampleUser();
+
+    const dupEmailRes = createMockRes();
+    register(
+      {
+        body: {
+          fullName: 'Other User',
+          username: 'other_user',
+          email: 'ananya@weavora.local',
+          password: 'Password123',
+          confirmPassword: 'Password123',
+        },
+      },
+      dupEmailRes
+    );
+    assert.equal(dupEmailRes.statusCode, 409);
+
+    const dupUserRes = createMockRes();
+    register(
+      {
+        body: {
+          fullName: 'Other User',
+          username: 'ananya_crafts',
+          email: 'other@weavora.local',
+          password: 'Password123',
+          confirmPassword: 'Password123',
+        },
+      },
+      dupUserRes
+    );
+    assert.equal(dupUserRes.statusCode, 409);
+  });
+
+  it('logs in using either email or username and rejects invalid passwords', () => {
+    registerSampleUser();
+
+    const emailLoginRes = createMockRes();
+    login(
+      { body: { identifier: 'ananya@weavora.local', password: 'Weavora@2026' } },
+      emailLoginRes
+    );
+    assert.equal(emailLoginRes.statusCode, 200);
+    assert.ok(emailLoginRes.body.token);
+    assert.ok(emailLoginRes.body.user.lastLoginAt);
+
+    const usernameLoginRes = createMockRes();
+    login(
+      { body: { identifier: 'ananya_crafts', password: 'Weavora@2026', rememberMe: true } },
+      usernameLoginRes
+    );
+    assert.equal(usernameLoginRes.statusCode, 200);
+    assert.equal(usernameLoginRes.body.expiresInSeconds, 60 * 60 * 24 * 30);
+
+    const badPwRes = createMockRes();
+    login(
+      { body: { identifier: 'ananya@weavora.local', password: 'WrongPassword1' } },
+      badPwRes
+    );
+    assert.equal(badPwRes.statusCode, 401);
+    assert.equal(badPwRes.body.remainingAttempts, 4);
+  });
+
+  it('locks login temporarily after 5 failed attempts', () => {
+    registerSampleUser();
+
+    for (let i = 1; i <= 4; i += 1) {
+      const res = createMockRes();
+      login({ body: { identifier: 'ananya@weavora.local', password: 'WrongPassword1' } }, res);
+      assert.equal(res.statusCode, 401);
+    }
+
+    const fifthRes = createMockRes();
+    login({ body: { identifier: 'ananya@weavora.local', password: 'WrongPassword1' } }, fifthRes);
+    assert.equal(fifthRes.statusCode, 429);
+
+    const blockedEvenIfRightRes = createMockRes();
+    login({ body: { identifier: 'ananya@weavora.local', password: 'Weavora@2026' } }, blockedEvenIfRightRes);
+    assert.equal(blockedEvenIfRightRes.statusCode, 429);
+  });
+
+  it('protects /me with requireAuth and invalidates tokens on logout', () => {
+    registerSampleUser();
+
+    const loginRes = createMockRes();
+    login({ body: { identifier: 'ananya@weavora.local', password: 'Weavora@2026' } }, loginRes);
+    const token = loginRes.body.token;
+
+    const unauthRes = createMockRes();
+    let nextCalled = false;
+    requireAuth({ headers: {} }, unauthRes, () => {
+      nextCalled = true;
+    });
+    assert.equal(nextCalled, false);
+    assert.equal(unauthRes.statusCode, 401);
+
+    const authReq = { headers: { authorization: `Bearer ${token}` } };
+    const authRes = createMockRes();
+    requireAuth(authReq, authRes, () => {
+      nextCalled = true;
+    });
+    assert.equal(nextCalled, true);
+
+    const meRes = createMockRes();
+    getCurrentUser(authReq, meRes);
+    assert.equal(meRes.statusCode, 200);
+    assert.equal(meRes.body.user.email, 'ananya@weavora.local');
+
+    const logoutRes = createMockRes();
+    logout(authReq, logoutRes);
+    assert.equal(logoutRes.statusCode, 200);
+
+    const afterLogoutRes = createMockRes();
+    let afterLogoutNext = false;
+    requireAuth({ headers: { authorization: `Bearer ${token}` } }, afterLogoutRes, () => {
+      afterLogoutNext = true;
+    });
+    assert.equal(afterLogoutNext, false);
+    assert.equal(afterLogoutRes.statusCode, 401);
+  });
+
+  it('rejects expired JWT tokens', () => {
+    const expired = signToken({ sub: 1 }, { expiresInSeconds: -10 });
+    assert.throws(() => verifyToken(expired.token), /expired/i);
+  });
+});

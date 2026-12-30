@@ -1,5 +1,5 @@
 /**
- * In-memory user store aligned with database/schema.sql (Phase 6 registration fields).
+ * In-memory user store aligned with database/schema.sql (Phase 6 & 7).
  */
 const users = [];
 
@@ -12,6 +12,15 @@ export const UserModel = {
   findByUsername(username) {
     const normalized = String(username || '').trim().toLowerCase();
     return users.find((user) => user.username === normalized) || null;
+  },
+
+  findByIdentifier(identifier) {
+    const normalized = String(identifier || '').trim().toLowerCase();
+    return (
+      users.find(
+        (user) => user.email === normalized || user.username === normalized
+      ) || null
+    );
   },
 
   findById(id) {
@@ -39,9 +48,22 @@ export const UserModel = {
       passwordHash,
       role,
       isActive: true,
+      lastLoginAt: null,
       createdAt: new Date().toISOString(),
     };
     users.push(newUser);
     return newUser;
+  },
+
+  updateLastLogin(id) {
+    const user = this.findById(id);
+    if (user) {
+      user.lastLoginAt = new Date().toISOString();
+    }
+    return user;
+  },
+
+  clear() {
+    users.length = 0;
   },
 };
