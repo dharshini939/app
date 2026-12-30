@@ -4,6 +4,7 @@ import AboutPage from './pages/AboutPage.jsx';
 import CategoriesPage from './pages/CategoriesPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import ExplorePage from './pages/ExplorePage.jsx';
+import FestivalsPage from './pages/FestivalsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -97,6 +98,7 @@ export default function App() {
         )}
         {activeTab === 'explore' && <ExplorePage initialCategory={exploreCategory} />}
         {activeTab === 'village' && <VillageTraditionsPage />}
+        {activeTab === 'festivals' && <FestivalsPage />}
         {activeTab === 'categories' && (
           <CategoriesPage onSelectCategory={handleOpenCategory} />
         )}

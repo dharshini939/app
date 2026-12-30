@@ -45,6 +45,17 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> fetchFestivals({String season = 'All', String query = ''}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/festivals').replace(
+      queryParameters: {
+        if (season != 'All') 'season': season,
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+    final response = await _client.get(uri);
+    return _decodeResponse(response);
+  }
+
   Future<Map<String, dynamic>> register({
     required String fullName,
     required String username,

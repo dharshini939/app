@@ -179,12 +179,12 @@ export default function HomePage({ health, onNavigate, onSelectCategory }) {
           </p>
         </div>
         <div className="hero-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate('village')}>
-            <span>Village Traditions</span>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate('festivals')}>
+            <span>Traditional Festivals</span>
             <ArrowRightIcon />
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('explore')}>
-            Explore Archive
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('village')}>
+            Village Traditions
           </button>
         </div>
       </section>

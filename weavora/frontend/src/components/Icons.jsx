@@ -250,3 +250,13 @@ export function VillageIcon() {
     </svg>
   );
 }
+
+export function FestivalsIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 2c1.8 2.4 3 4.5 3 6.5a3 3 0 1 1-6 0C9 6.5 10.2 4.4 12 2z" />
+      <path d="M5 15h14l-1.5 5h-11L5 15z" />
+      <line x1="4" y1="15" x2="20" y2="15" />
+    </svg>
+  );
+}

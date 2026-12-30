@@ -87,6 +87,14 @@ export function fetchVillageTraditions(pillar = 'All', query = '') {
   return request(`/village-traditions${qs ? `?${qs}` : ''}`);
 }
 
+export function fetchFestivals(season = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (season && season !== 'All') params.set('season', season);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/festivals${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',

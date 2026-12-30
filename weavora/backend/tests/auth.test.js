@@ -9,6 +9,7 @@ import {
   register,
 } from '../src/controllers/auth.controller.js';
 import { getDashboard } from '../src/controllers/dashboard.controller.js';
+import { listFestivals } from '../src/controllers/festivals.controller.js';
 import { listHeritageEntries } from '../src/controllers/heritage.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
 import { listVillageTraditions } from '../src/controllers/village.controller.js';
@@ -364,5 +365,25 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(searchRes.statusCode, 200);
     assert.equal(searchRes.body.entries.length, 1);
     assert.equal(searchRes.body.entries[0].pillar, 'Cultural Practices');
+  });
+
+  it('serves traditional festivals with celebration, customs, and historical significance', () => {
+    const allRes = createMockRes();
+    listFestivals({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.equal(allRes.body.seasons.length, 5);
+    assert.ok(allRes.body.festivals.length >= 6);
+
+    const harvestRes = createMockRes();
+    listFestivals({ query: { season: 'Harvest' } }, harvestRes);
+    assert.equal(harvestRes.statusCode, 200);
+    assert.ok(harvestRes.body.festivals.length >= 2);
+    assert.ok(harvestRes.body.festivals.every((f) => f.season === 'Harvest'));
+
+    const searchRes = createMockRes();
+    listFestivals({ query: { q: 'Sangam' } }, searchRes);
+    assert.equal(searchRes.statusCode, 200);
+    assert.equal(searchRes.body.festivals.length, 1);
+    assert.match(searchRes.body.festivals[0].name, /Pongal/i);
   });
 });

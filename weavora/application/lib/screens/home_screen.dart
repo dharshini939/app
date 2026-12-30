@@ -341,6 +341,12 @@ class _HomeTab extends StatelessWidget {
           icon: const Icon(Icons.cottage_rounded, size: 18),
           label: const Text('Explore Village Traditions & Rural Life'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/festivals'),
+          icon: const Icon(Icons.celebration_rounded, size: 18),
+          label: const Text('Explore Traditional Festivals'),
+        ),
       ],
     );
   }
@@ -435,6 +441,11 @@ class _DashboardTab extends StatelessWidget {
                       onPressed: () => Navigator.pushNamed(context, '/village-traditions'),
                       icon: const Icon(Icons.cottage_rounded, size: 17),
                       label: const Text('Villages'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/festivals'),
+                      icon: const Icon(Icons.celebration_rounded, size: 17),
+                      label: const Text('Festivals'),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenAbout,

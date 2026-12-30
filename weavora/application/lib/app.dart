@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
+import 'screens/festivals_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
@@ -21,6 +22,7 @@ class WeavoraApp extends StatelessWidget {
         '/login': (_) => const LoginScreen(),
         '/register': (_) => const RegisterScreen(),
         '/village-traditions': (_) => const VillageTraditionsScreen(),
+        '/festivals': (_) => const FestivalsScreen(),
       },
     );
   }
