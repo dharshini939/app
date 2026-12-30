@@ -103,6 +103,14 @@ export function fetchTraditionalFoods(region = 'All', query = '') {
   return request(`/foods${qs ? `?${qs}` : ''}`);
 }
 
+export function fetchArtsCrafts(discipline = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (discipline && discipline !== 'All') params.set('discipline', discipline);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/arts-crafts${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',

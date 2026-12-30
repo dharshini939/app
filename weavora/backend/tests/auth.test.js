@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
+import { listArtsAndCrafts } from '../src/controllers/arts.controller.js';
 import {
   getCurrentUser,
   getSessions,
@@ -407,5 +408,25 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(searchRes.statusCode, 200);
     assert.equal(searchRes.body.dishes.length, 1);
     assert.match(searchRes.body.dishes[0].dishName, /Litti Chokha/i);
+  });
+
+  it('serves traditional arts and crafts across pottery, weaving, painting, and handicrafts', () => {
+    const allRes = createMockRes();
+    listArtsAndCrafts({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.equal(allRes.body.disciplines.length, 6);
+    assert.ok(allRes.body.items.length >= 6);
+
+    const potteryRes = createMockRes();
+    listArtsAndCrafts({ query: { discipline: 'Pottery' } }, potteryRes);
+    assert.equal(potteryRes.statusCode, 200);
+    assert.equal(potteryRes.body.items.length, 1);
+    assert.match(potteryRes.body.items[0].title, /Pottery/i);
+
+    const searchRes = createMockRes();
+    listArtsAndCrafts({ query: { q: 'Madhubani' } }, searchRes);
+    assert.equal(searchRes.statusCode, 200);
+    assert.equal(searchRes.body.items.length, 1);
+    assert.equal(searchRes.body.items[0].discipline, 'Painting');
   });
 });

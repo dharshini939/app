@@ -173,6 +173,14 @@ export default function DashboardPage({
           <p>Regional dishes, recipes &amp; culture</p>
         </button>
 
+        <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('arts')}>
+          <div className="card-icon">
+            <LandmarkIcon />
+          </div>
+          <h3>Arts &amp; Crafts</h3>
+          <p>Pottery, painting, weaving &amp; crafts</p>
+        </button>
+
         <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('categories')}>
           <div className="card-icon amber">
             <GridIcon />

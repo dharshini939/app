@@ -353,6 +353,12 @@ class _HomeTab extends StatelessWidget {
           icon: const Icon(Icons.restaurant_menu_rounded, size: 18),
           label: const Text('Explore Traditional Food & Recipes'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/arts-crafts'),
+          icon: const Icon(Icons.palette_rounded, size: 18),
+          label: const Text('Explore Traditional Arts & Crafts'),
+        ),
       ],
     );
   }
@@ -457,6 +463,11 @@ class _DashboardTab extends StatelessWidget {
                       onPressed: () => Navigator.pushNamed(context, '/traditional-food'),
                       icon: const Icon(Icons.restaurant_menu_rounded, size: 17),
                       label: const Text('Food'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/arts-crafts'),
+                      icon: const Icon(Icons.palette_rounded, size: 17),
+                      label: const Text('Arts & Crafts'),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenAbout,

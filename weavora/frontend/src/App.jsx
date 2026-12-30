@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Navbar, { NAV_ITEMS } from './components/Navbar.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import ArtsCraftsPage from './pages/ArtsCraftsPage.jsx';
 import CategoriesPage from './pages/CategoriesPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import ExplorePage from './pages/ExplorePage.jsx';
@@ -101,6 +102,7 @@ export default function App() {
         {activeTab === 'village' && <VillageTraditionsPage />}
         {activeTab === 'festivals' && <FestivalsPage />}
         {activeTab === 'food' && <TraditionalFoodPage />}
+        {activeTab === 'arts' && <ArtsCraftsPage />}
         {activeTab === 'categories' && (
           <CategoriesPage onSelectCategory={handleOpenCategory} />
         )}

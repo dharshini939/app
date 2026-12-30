@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import artsRoutes from './arts.routes.js';
 import authRoutes from './auth.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import festivalsRoutes from './festivals.routes.js';
@@ -18,5 +19,6 @@ router.use('/heritage', heritageRoutes);
 router.use('/village-traditions', villageRoutes);
 router.use('/festivals', festivalsRoutes);
 router.use('/foods', foodsRoutes);
+router.use('/arts-crafts', artsRoutes);
 
 export default router;

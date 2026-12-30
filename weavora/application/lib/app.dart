@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
+import 'screens/arts_crafts_screen.dart';
 import 'screens/festivals_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -25,6 +26,7 @@ class WeavoraApp extends StatelessWidget {
         '/village-traditions': (_) => const VillageTraditionsScreen(),
         '/festivals': (_) => const FestivalsScreen(),
         '/traditional-food': (_) => const TraditionalFoodScreen(),
+        '/arts-crafts': (_) => const ArtsCraftsScreen(),
       },
     );
   }
