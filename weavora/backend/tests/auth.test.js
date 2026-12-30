@@ -9,6 +9,7 @@ import {
   register,
 } from '../src/controllers/auth.controller.js';
 import { getDashboard } from '../src/controllers/dashboard.controller.js';
+import { listHeritageEntries } from '../src/controllers/heritage.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
 import { optionalAuth, requireAuth } from '../src/middleware/auth.middleware.js';
 import { UserModel } from '../src/models/user.model.js';
@@ -315,8 +316,9 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     getDashboard(guestReq, guestDashRes);
     assert.equal(guestDashRes.statusCode, 200);
     assert.equal(guestDashRes.body.user, null);
-    assert.equal(guestDashRes.body.categories.length, 4);
-    assert.ok(guestDashRes.body.featuredContent.length >= 4);
+    assert.equal(guestDashRes.body.categories.length, 5);
+    assert.ok(guestDashRes.body.featuredContent.length >= 6);
+    assert.ok(guestDashRes.body.culturalImportance.length >= 4);
     assert.equal(guestDashRes.body.stats.activeSessions, 0);
 
     const regRes = registerSampleUser();
@@ -328,5 +330,18 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(authDashRes.body.user.email, 'ananya@weavora.local');
     assert.equal(authDashRes.body.stats.activeSessions, 1);
     assert.ok(authDashRes.body.quickActions.some((a) => a.id === 'explore'));
+  });
+
+  it('serves Indian culture, heritage, traditions, and cultural importance filters', () => {
+    const allRes = createMockRes();
+    listHeritageEntries({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.ok(allRes.body.entries.length >= 6);
+    assert.ok(allRes.body.culturalImportance.length >= 4);
+
+    const traditionsRes = createMockRes();
+    listHeritageEntries({ query: { category: 'Traditions' } }, traditionsRes);
+    assert.equal(traditionsRes.statusCode, 200);
+    assert.ok(traditionsRes.body.entries.every((e) => e.category === 'Traditions'));
   });
 });

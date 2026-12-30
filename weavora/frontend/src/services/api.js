@@ -71,6 +71,14 @@ export function fetchDashboard() {
   return request('/dashboard');
 }
 
+export function fetchHeritageEntries(category = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (category && category !== 'All') params.set('category', category);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/heritage${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',

@@ -1,42 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CompassIcon, PlusIcon, SearchIcon } from '../components/Icons.jsx';
+import { INDIAN_HERITAGE_STORIES } from '../data/indianHeritageData.js';
+import { fetchHeritageEntries } from '../services/api.js';
 
-const INITIAL_COLLECTIONS = [
-  {
-    id: 1,
-    name: 'Kanchipuram Silk Weaving',
-    category: 'Crafts',
-    region: 'Tamil Nadu',
-    description: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
-  },
-  {
-    id: 2,
-    name: 'Stepwells & Stone Heritage',
-    category: 'Sites',
-    region: 'Western India',
-    description: 'Architectural water sanctuaries showcasing intricate geometric stone craftsmanship.',
-  },
-  {
-    id: 3,
-    name: 'Harvest Folk Rhythms',
-    category: 'Folk Arts',
-    region: 'Rural Communities',
-    description: 'Seasonal songs, percussion ensembles, and communal dances passed down orally.',
-  },
-  {
-    id: 4,
-    name: 'Heirloom Millet Kitchens',
-    category: 'Culinary',
-    region: 'Deccan & South',
-    description: 'Indigenous grains, earthen cookware, and traditional festive community recipes.',
-  },
-];
-
-const FILTER_OPTIONS = ['All', 'Crafts', 'Sites', 'Folk Arts', 'Culinary'];
+const FILTER_OPTIONS = ['All', 'Crafts', 'Sites', 'Folk Arts', 'Traditions', 'Culinary'];
 
 export default function ExplorePage({ initialCategory = 'All' }) {
-  const [collections, setCollections] = useState(INITIAL_COLLECTIONS);
+  const [collections, setCollections] = useState(INDIAN_HERITAGE_STORIES);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [expandedId, setExpandedId] = useState(INDIAN_HERITAGE_STORIES[0].id);
   const [query, setQuery] = useState('');
   const [newTitle, setNewTitle] = useState('');
 
@@ -44,12 +16,24 @@ export default function ExplorePage({ initialCategory = 'All' }) {
     setSelectedCategory(initialCategory || 'All');
   }, [initialCategory]);
 
+  useEffect(() => {
+    fetchHeritageEntries()
+      .then((res) => {
+        if (Array.isArray(res?.entries) && res.entries.length > 0) {
+          setCollections(res.entries);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const filtered = collections.filter((item) => {
     const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+    const q = query.toLowerCase();
     const matchesQuery =
-      item.name.toLowerCase().includes(query.toLowerCase()) ||
-      item.region.toLowerCase().includes(query.toLowerCase()) ||
-      item.description.toLowerCase().includes(query.toLowerCase());
+      item.title.toLowerCase().includes(q) ||
+      item.region.toLowerCase().includes(q) ||
+      item.summary.toLowerCase().includes(q) ||
+      (item.culturalImportance || '').toLowerCase().includes(q);
     return matchesCategory && matchesQuery;
   });
 
@@ -58,16 +42,19 @@ export default function ExplorePage({ initialCategory = 'All' }) {
     const trimmed = newTitle.trim();
     if (!trimmed) return;
 
-    setCollections((prev) => [
-      {
-        id: Date.now(),
-        name: trimmed,
-        category: selectedCategory === 'All' ? 'Crafts' : selectedCategory,
-        region: 'Community Submission',
-        description: 'New cultural heritage story documented in the Weavora archive.',
-      },
-      ...prev,
-    ]);
+    const created = {
+      id: `story-${Date.now()}`,
+      title: trimmed,
+      category: selectedCategory === 'All' ? 'Traditions' : selectedCategory,
+      region: 'Community Submission, India',
+      eraOrOrigin: 'Living Regional Heritage',
+      readTime: '3 min read',
+      summary: 'Community-contributed Indian cultural tradition documented in the Weavora archive.',
+      traditionsAndPractices: 'Preserved through local artisans, community festivals, and oral history.',
+      culturalImportance: 'Strengthens regional identity and passes living heritage to future generations.',
+    };
+    setCollections((prev) => [created, ...prev]);
+    setExpandedId(created.id);
     setNewTitle('');
   }
 
@@ -75,9 +62,9 @@ export default function ExplorePage({ initialCategory = 'All' }) {
     <div>
       <div className="section-header" style={{ marginTop: 0 }}>
         <div>
-          <h1 className="section-title" style={{ fontSize: '1.5rem' }}>Explore Heritage</h1>
+          <h1 className="section-title" style={{ fontSize: '1.5rem' }}>Explore Indian Culture &amp; Heritage</h1>
           <p className="section-subtitle">
-            Discover regional stories, traditional crafts, landmarks, and community submissions.
+            Discover regional crafts, monuments, classical &amp; folk arts, festivals, and their cultural importance.
           </p>
         </div>
       </div>
@@ -103,7 +90,7 @@ export default function ExplorePage({ initialCategory = 'All' }) {
           <input
             type="search"
             className="text-input with-icon"
-            placeholder="Search by craft, region, or tradition..."
+            placeholder="Search by craft, monument, festival, or region..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -113,7 +100,7 @@ export default function ExplorePage({ initialCategory = 'All' }) {
           <input
             type="text"
             className="text-input"
-            placeholder="Add heritage story title"
+            placeholder="Add Indian heritage story title"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
           />
@@ -126,26 +113,53 @@ export default function ExplorePage({ initialCategory = 'All' }) {
 
       {filtered.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-          <h3>No matching stories found</h3>
-          <p style={{ marginTop: '0.4rem' }}>Try clearing your search or choosing another category.</p>
+          <h3>No matching heritage stories found</h3>
+          <p style={{ marginTop: '0.4rem' }}>Try clearing your search or selecting another category.</p>
         </div>
       ) : (
         <section className="card-grid">
-          {filtered.map((item) => (
-            <article key={item.id} className="card">
-              <div className="card-icon">
-                <CompassIcon />
-              </div>
-              <div className="card-title-row">
-                <h3>{item.name}</h3>
-                <span className="tag-pill">{item.category}</span>
-              </div>
-              <p>{item.description}</p>
-              <p style={{ marginTop: '0.75rem', fontSize: '0.78rem', color: '#4f46e5', fontWeight: 600 }}>
-                Region: {item.region}
-              </p>
-            </article>
-          ))}
+          {filtered.map((item) => {
+            const isExpanded = expandedId === item.id;
+            return (
+              <article key={item.id} className="card heritage-story-card">
+                <div className="card-icon">
+                  <CompassIcon />
+                </div>
+                <div className="card-title-row">
+                  <h3>{item.title}</h3>
+                  <span className="tag-pill">{item.category}</span>
+                </div>
+                <p>{item.summary}</p>
+
+                <div className="heritage-meta-row">
+                  <span>Region: {item.region}</span>
+                  {item.eraOrOrigin && <small>{item.eraOrOrigin}</small>}
+                </div>
+
+                {isExpanded && (
+                  <div className="heritage-detail-box">
+                    <div>
+                      <strong>Traditions &amp; Practices</strong>
+                      <p>{item.traditionsAndPractices}</p>
+                    </div>
+                    <div>
+                      <strong>Cultural Importance</strong>
+                      <p>{item.culturalImportance}</p>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ marginTop: '0.85rem', width: '100%' }}
+                  onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                >
+                  {isExpanded ? 'Hide Cultural Details' : 'Read Traditions & Importance'}
+                </button>
+              </article>
+            );
+          })}
         </section>
       )}
     </div>

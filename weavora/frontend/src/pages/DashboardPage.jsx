@@ -7,83 +7,33 @@ import {
   LandmarkIcon,
   LayersIcon,
   MusicIcon,
+  SparklesIcon,
   UserIcon,
 } from '../components/Icons.jsx';
+import {
+  INDIAN_CULTURAL_IMPORTANCE,
+  INDIAN_HERITAGE_CATEGORIES,
+  INDIAN_HERITAGE_STORIES,
+} from '../data/indianHeritageData.js';
 import { fetchDashboard } from '../services/api.js';
 
 const FALLBACK_DASHBOARD = {
   stats: {
-    totalStories: 55,
-    totalCategories: 4,
-    regionsDocumented: 14,
+    totalStories: 69,
+    totalCategories: INDIAN_HERITAGE_CATEGORIES.length,
+    regionsDocumented: 28,
     activeSessions: 0,
   },
-  categories: [
-    {
-      id: 'Crafts',
-      title: 'Handloom & Textiles',
-      count: 18,
-      summary: 'Woven sarees, ikat, natural indigo dyeing, embroidery, and loom lineages.',
-    },
-    {
-      id: 'Sites',
-      title: 'Monuments & Sacred Sites',
-      count: 12,
-      summary: 'Temples, forts, stepwells, and architectural heritage sites across regions.',
-    },
-    {
-      id: 'Folk Arts',
-      title: 'Festivals, Music & Folk Arts',
-      count: 15,
-      summary: 'Classical instruments, folk dances, puppetry, and seasonal celebrations.',
-    },
-    {
-      id: 'Culinary',
-      title: 'Culinary & Community Roots',
-      count: 10,
-      summary: 'Heirloom grains, regional spice blends, and shared harvest meals.',
-    },
-  ],
-  featuredContent: [
-    {
-      id: 'kanchipuram-silk',
-      title: 'Kanchipuram Silk Weaving',
-      category: 'Crafts',
-      region: 'Tamil Nadu',
-      readTime: '5 min read',
-      summary: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
-    },
-    {
-      id: 'stepwells-heritage',
-      title: 'Stepwells & Stone Heritage',
-      category: 'Sites',
-      region: 'Western India',
-      readTime: '6 min read',
-      summary: 'Architectural water sanctuaries showcasing intricate geometric stone craftsmanship.',
-    },
-    {
-      id: 'harvest-folk-rhythms',
-      title: 'Harvest Folk Rhythms',
-      category: 'Folk Arts',
-      region: 'Rural Communities',
-      readTime: '4 min read',
-      summary: 'Seasonal songs, percussion ensembles, and communal dances passed down orally.',
-    },
-    {
-      id: 'heirloom-millet-kitchens',
-      title: 'Heirloom Millet Kitchens',
-      category: 'Culinary',
-      region: 'Deccan & South',
-      readTime: '4 min read',
-      summary: 'Indigenous grains, earthen cookware, and traditional festive community recipes.',
-    },
-  ],
+  categories: INDIAN_HERITAGE_CATEGORIES,
+  featuredContent: INDIAN_HERITAGE_STORIES,
+  culturalImportance: INDIAN_CULTURAL_IMPORTANCE,
 };
 
 const CATEGORY_ICON_MAP = {
   Crafts: { icon: LayersIcon, tone: '' },
   Sites: { icon: LandmarkIcon, tone: 'amber' },
   'Folk Arts': { icon: MusicIcon, tone: 'teal' },
+  Traditions: { icon: SparklesIcon, tone: '' },
   Culinary: { icon: CompassIcon, tone: 'green' },
 };
 
@@ -108,13 +58,13 @@ export default function DashboardPage({
   const activeUser = currentUser || dashboardData.user;
   const stats = dashboardData.stats || FALLBACK_DASHBOARD.stats;
   const categories = dashboardData.categories || FALLBACK_DASHBOARD.categories;
+  const importance = dashboardData.culturalImportance || FALLBACK_DASHBOARD.culturalImportance;
   const contentList = (dashboardData.featuredContent || FALLBACK_DASHBOARD.featuredContent).filter(
     (item) => selectedCategory === 'All' || item.category === selectedCategory
   );
 
   return (
     <div>
-      {/* User Overview Header */}
       <section className="card dashboard-user-card">
         <div className="dashboard-user-main">
           <div className="profile-avatar profile-initials">
@@ -125,12 +75,12 @@ export default function DashboardPage({
               {activeUser ? 'Signed-In Curator' : 'Guest Preview'}
             </span>
             <h1 className="section-title" style={{ fontSize: '1.45rem' }}>
-              {activeUser ? `Welcome back, ${activeUser.fullName}` : 'Weavora User Dashboard'}
+              {activeUser ? `Welcome back, ${activeUser.fullName}` : 'Weavora Cultural Dashboard'}
             </h1>
             <p className="section-subtitle">
               {activeUser
-                ? `@${activeUser.username || 'member'} · ${activeUser.region || 'Global Heritage'} · Focus: ${activeUser.interest || 'Handloom & Crafts'}`
-                : 'Sign in or register to personalize your cultural archive, saved collections, and curator profile.'}
+                ? `@${activeUser.username || 'member'} · ${activeUser.region || 'India'} · Focus: ${activeUser.interest || 'Handloom & Crafts'}`
+                : 'Sign in or register to personalize your Indian culture & heritage archive.'}
             </p>
           </div>
         </div>
@@ -160,22 +110,21 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* Metrics Summary */}
       <section className="metrics-grid" aria-label="Dashboard statistics">
         <div className="metric-card">
           <div className="metric-label">Archive Stories</div>
           <div className="metric-value">{stats.totalStories}</div>
-          <div className="metric-hint">Curated cultural entries</div>
+          <div className="metric-hint">Curated Indian heritage entries</div>
         </div>
         <div className="metric-card">
           <div className="metric-label">Categories</div>
           <div className="metric-value">{stats.totalCategories}</div>
-          <div className="metric-hint">Crafts · Sites · Arts · Culinary</div>
+          <div className="metric-hint">Crafts · Sites · Arts · Traditions · Food</div>
         </div>
         <div className="metric-card">
-          <div className="metric-label">Regions Covered</div>
+          <div className="metric-label">States Represented</div>
           <div className="metric-value">{stats.regionsDocumented}</div>
-          <div className="metric-hint">Across living communities</div>
+          <div className="metric-hint">Pan-Indian living traditions</div>
         </div>
         <div className="metric-card">
           <div className="metric-label">Active Sessions</div>
@@ -184,7 +133,6 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* Useful Navigation Options */}
       <div className="section-header">
         <div>
           <h2 className="section-title">Quick Navigation</h2>
@@ -197,8 +145,8 @@ export default function DashboardPage({
           <div className="card-icon">
             <CompassIcon />
           </div>
-          <h3>Explore Content</h3>
-          <p>Search stories &amp; submit heritage entries</p>
+          <h3>Explore Heritage</h3>
+          <p>Read origins, traditions &amp; importance</p>
         </button>
 
         <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('categories')}>
@@ -206,7 +154,7 @@ export default function DashboardPage({
             <GridIcon />
           </div>
           <h3>All Categories</h3>
-          <p>Browse crafts, landmarks, and folk arts</p>
+          <p>Browse crafts, monuments, and folk arts</p>
         </button>
 
         <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('profile')}>
@@ -222,11 +170,10 @@ export default function DashboardPage({
             <InfoIcon />
           </div>
           <h3>About Weavora</h3>
-          <p>Our culture &amp; heritage mission</p>
+          <p>Indian culture &amp; heritage mission</p>
         </button>
       </section>
 
-      {/* Categories Overview */}
       <div className="section-header">
         <div>
           <h2 className="section-title">Heritage Categories</h2>
@@ -261,14 +208,13 @@ export default function DashboardPage({
         })}
       </section>
 
-      {/* Application Content Feed */}
       <div className="section-header">
         <div>
-          <h2 className="section-title">Featured Application Content</h2>
-          <p className="section-subtitle">Curated cultural highlights ready to read and explore.</p>
+          <h2 className="section-title">Featured Indian Culture &amp; Traditions</h2>
+          <p className="section-subtitle">Curated highlights detailing traditions and cultural significance.</p>
         </div>
         <div className="chip-row" style={{ marginBottom: 0 }}>
-          {['All', 'Crafts', 'Sites', 'Folk Arts', 'Culinary'].map((cat) => (
+          {['All', 'Crafts', 'Sites', 'Folk Arts', 'Traditions', 'Culinary'].map((cat) => (
             <button
               key={cat}
               type="button"
@@ -289,10 +235,31 @@ export default function DashboardPage({
               <span className="tag-pill">{item.category}</span>
             </div>
             <p>{item.summary}</p>
+            {item.culturalImportance && (
+              <p style={{ marginTop: '0.55rem', fontSize: '0.82rem', color: '#334155' }}>
+                <strong>Importance:</strong> {item.culturalImportance}
+              </p>
+            )}
             <div className="dashboard-content-meta">
               <span>{item.region}</span>
               <span>{item.readTime}</span>
             </div>
+          </article>
+        ))}
+      </section>
+
+      <div className="section-header">
+        <div>
+          <h2 className="section-title">Cultural Importance Highlights</h2>
+          <p className="section-subtitle">Why preserving India’s living traditions matters for future generations.</p>
+        </div>
+      </div>
+
+      <section className="card-grid">
+        {importance.map((item) => (
+          <article key={item.id} className="card">
+            <h3>{item.title}</h3>
+            <p style={{ marginTop: '0.35rem' }}>{item.summary}</p>
           </article>
         ))}
       </section>

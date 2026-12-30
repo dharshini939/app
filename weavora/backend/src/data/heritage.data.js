@@ -1,61 +1,151 @@
 export const HERITAGE_CATEGORIES = [
   {
     id: 'Crafts',
-    title: 'Handloom & Textiles',
+    title: 'Handloom, Textiles & Artisan Crafts',
     count: 18,
-    summary: 'Woven sarees, ikat, natural indigo dyeing, embroidery, and loom lineages.',
+    summary:
+      'GI-tagged weaves like Kanchipuram silk, Banarasi brocade, Pochampally ikat, Madhubani painting, and terracotta pottery.',
   },
   {
     id: 'Sites',
-    title: 'Monuments & Sacred Sites',
+    title: 'Monuments, Temples & Sacred Sites',
     count: 12,
-    summary: 'Temples, forts, stepwells, and architectural heritage sites across regions.',
+    summary:
+      'UNESCO heritage wonders including Great Living Chola Temples, Rani ki Vav stepwell, Hampi, Ajanta-Ellora, and Konark.',
   },
   {
     id: 'Folk Arts',
-    title: 'Festivals, Music & Folk Arts',
+    title: 'Classical & Folk Performing Arts',
     count: 15,
-    summary: 'Classical instruments, folk dances, puppetry, and seasonal celebrations.',
+    summary:
+      'Bharatanatyam, Kathak, Kathakali, Carnatic & Hindustani music, Yakshagana, Garba, and Bihu folk traditions.',
+  },
+  {
+    id: 'Traditions',
+    title: 'Festivals, Values & Living Traditions',
+    count: 14,
+    summary:
+      'Diwali, Pongal, Onam, Yoga, Ayurveda, Guru-Shishya Parampara, and the timeless ethos of Atithi Devo Bhava.',
   },
   {
     id: 'Culinary',
-    title: 'Culinary & Community Roots',
+    title: 'Culinary & Indigenous Food Roots',
     count: 10,
-    summary: 'Heirloom grains, regional spice blends, and shared harvest meals.',
+    summary:
+      'Heirloom millets, traditional spice wisdom, earthen cookware, banana-leaf feasts, and Ayurvedic balance.',
+  },
+];
+
+export const INDIAN_CULTURAL_IMPORTANCE = [
+  {
+    id: 'continuity',
+    title: '5,000+ Years of Living Continuity',
+    summary:
+      "From the Indus Valley civilization, Vedic hymns, and Sangam literature to modern cities, India's ancient customs remain actively practiced every day.",
+  },
+  {
+    id: 'diversity',
+    title: 'Unity in Cultural Diversity',
+    summary:
+      'Twenty-two scheduled languages, hundreds of dialects, distinct architectural styles, and varied regional festivals weave together one shared cultural fabric.',
+  },
+  {
+    id: 'ecology',
+    title: 'Ecological & Sustainable Wisdom',
+    summary:
+      'Sacred groves, temple tanks, stepwells, natural plant dyes, and millet-based diets reflect deep harmony between communities and nature.',
+  },
+  {
+    id: 'livelihoods',
+    title: 'Artisan Identity & Global Influence',
+    summary:
+      'Handlooms, handicrafts, Yoga, Ayurveda, and classical arts sustain millions of rural livelihoods while inspiring culture and wellness worldwide.',
   },
 ];
 
 export const FEATURED_CONTENT = [
   {
     id: 'kanchipuram-silk',
-    title: 'Kanchipuram Silk Weaving',
+    title: 'Kanchipuram & Banarasi Handloom Weaving',
     category: 'Crafts',
-    region: 'Tamil Nadu',
+    region: 'Tamil Nadu & Uttar Pradesh',
+    eraOrOrigin: '400+ Years · Pallava, Chola & Mughal Guilds',
     readTime: '5 min read',
-    summary: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
+    summary:
+      'Pure mulberry silk and gold-dipped zari threads woven on traditional pit looms using intricate interlocking techniques.',
+    traditionsAndPractices:
+      'Weavers use three-shuttle korvai joins and draw motifs inspired by temple towers, lotuses, peacocks, and epics.',
+    culturalImportance:
+      'Preserves generational craftsmanship, empowers rural weaver cooperatives, and anchors ceremonial Indian attire.',
   },
   {
     id: 'stepwells-heritage',
-    title: 'Stepwells & Stone Heritage',
+    title: 'Chola Temples & Rani ki Vav Stepwells',
     category: 'Sites',
-    region: 'Western India',
+    region: 'Thanjavur (TN) & Patan (Gujarat)',
+    eraOrOrigin: '11th Century CE · UNESCO World Heritage',
     readTime: '6 min read',
-    summary: 'Architectural water sanctuaries showcasing intricate geometric stone craftsmanship.',
+    summary:
+      'Granite Dravidian temple towers and subterranean seven-storey stepped water sanctuaries sculpted with precision.',
+    traditionsAndPractices:
+      'Built without mortar using interlocking stone and rainwater-harvesting step geometries adorned with carved galleries.',
+    culturalImportance:
+      "Showcases India's ancient structural engineering, sacred art, and community-centered water conservation.",
   },
   {
-    id: 'harvest-folk-rhythms',
-    title: 'Harvest Folk Rhythms',
+    id: 'classical-folk-arts',
+    title: 'Bharatanatyam, Classical Ragas & Folk Dances',
     category: 'Folk Arts',
-    region: 'Rural Communities',
+    region: 'Pan-Indian Traditions',
+    eraOrOrigin: 'Natya Shastra Era · 2,000+ Years',
+    readTime: '5 min read',
+    summary:
+      'Expressive mudras, rhythmic footwork, Carnatic and Hindustani ragas, paired with vibrant regional folk forms like Garba and Bihu.',
+    traditionsAndPractices:
+      'Passed down through the Guru-Shishya Parampara (mentor-disciple lineage) in sabhas, temples, and harvest gatherings.',
+    culturalImportance:
+      'Keeps regional poetry, classical aesthetics, and oral storytelling alive across rural and urban communities.',
+  },
+  {
+    id: 'festivals-and-traditions',
+    title: 'Pongal, Diwali & Living Indian Customs',
+    category: 'Traditions',
+    region: 'Across Every State of India',
+    eraOrOrigin: 'Vedic & Sangam Era Roots',
+    readTime: '5 min read',
+    summary:
+      'Harvest festivals like Pongal, Makar Sankranti, Baisakhi, and Onam alongside lights of Diwali and daily kolam/rangoli art.',
+    traditionsAndPractices:
+      'Families clean homes, draw rice-flour kolams welcoming birds and ants, light earthen diyas, and practice Atithi Devo Bhava (guest reverence).',
+    culturalImportance:
+      'Reinforces gratitude toward farmers, cattle, sunlight, and neighbors while nurturing intergenerational family bonds.',
+  },
+  {
+    id: 'madhubani-kalamkari',
+    title: 'Madhubani, Warli & Kalamkari Folk Painting',
+    category: 'Crafts',
+    region: 'Bihar, Maharashtra & Andhra Pradesh',
+    eraOrOrigin: 'Centuries-old Community Art',
     readTime: '4 min read',
-    summary: 'Seasonal songs, percussion ensembles, and communal dances passed down orally.',
+    summary:
+      'Hand-painted storytelling on handmade paper, mud walls, and cotton textiles using natural pigments from indigo, turmeric, and charcoal.',
+    traditionsAndPractices:
+      'Artists sketch bamboo-pen linework celebrating nature, weddings, harvests, and mythological episodes without synthetic chemicals.',
+    culturalImportance:
+      'Champions eco-friendly natural pigment science and provides economic independence to women-led artisan collectives.',
   },
   {
     id: 'heirloom-millet-kitchens',
-    title: 'Heirloom Millet Kitchens',
+    title: 'Heirloom Millets, Spices & Ayurvedic Cuisine',
     category: 'Culinary',
-    region: 'Deccan & South',
+    region: 'Deccan, South & Northern India',
+    eraOrOrigin: 'Indigenous Agrarian & Ayurvedic Roots',
     readTime: '4 min read',
-    summary: 'Indigenous grains, earthen cookware, and traditional festive community recipes.',
+    summary:
+      'Wholesome regional cooking centered on indigenous millets, pulses, fermented batters, cold-pressed oils, and healing spices.',
+    traditionsAndPractices:
+      'Festive community meals such as Kerala Sadya and temple annadanam balance six tastes (Shadrasa) on biodegradable banana leaves.',
+    culturalImportance:
+      'Safeguards drought-resilient native crops, zero-waste dining customs, and preventive culinary medicine.',
   },
 ];

@@ -934,6 +934,45 @@ textarea {
   color: var(--color-primary);
 }
 
+.heritage-meta-row {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.heritage-meta-row small {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.heritage-detail-box {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.heritage-detail-box strong {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  margin-bottom: 0.2rem;
+}
+
+.heritage-detail-box p {
+  font-size: 0.83rem;
+  color: var(--color-text-secondary);
+}
+
 .mobile-logout-item {
   color: #b91c1c;
   border-color: #fecaca;

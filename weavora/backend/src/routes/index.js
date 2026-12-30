@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes from './auth.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
+import heritageRoutes from './heritage.routes.js';
 import profileRoutes from './profile.routes.js';
 
 const router = Router();
@@ -10,5 +11,6 @@ router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/profile', profileRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/heritage', heritageRoutes);
 
 export default router;

@@ -240,7 +240,7 @@ class _HomeTab extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: const Text(
-                  'CULTURE & HERITAGE',
+                  'INDIAN CULTURE & HERITAGE',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 11,
@@ -260,7 +260,7 @@ class _HomeTab extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Weavora preserves regional crafts, monuments, folk arts, and ancestral community stories for future generations.',
+                'Weavora celebrates India’s handlooms, temples, stepwells, classical & folk arts, festivals, and indigenous culinary traditions.',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.92),
                   fontSize: 13.5,
@@ -298,14 +298,14 @@ class _HomeTab extends StatelessWidget {
         const SizedBox(height: 16),
         const Row(
           children: [
-            Expanded(child: _MetricTile(label: 'Heritage Pillars', value: '4 Core', note: 'Crafts · Sites · Arts')),
+            Expanded(child: _MetricTile(label: 'Continuity', value: '5,000+ Yrs', note: 'Living Indian traditions')),
             SizedBox(width: 12),
-            Expanded(child: _MetricTile(label: 'Mission', value: 'Archive', note: 'Living traditions')),
+            Expanded(child: _MetricTile(label: 'Heritage Pillars', value: '5 Core', note: 'Crafts · Sites · Arts · Food')),
           ],
         ),
         const SizedBox(height: 18),
         const Text(
-          'Our Culture & Heritage Purpose',
+          'Why Indian Culture & Heritage Matter',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -314,26 +314,26 @@ class _HomeTab extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const WeavoraCard(
-          title: 'Preserve Living Memory',
-          subtitle: 'Safeguard regional weaving patterns, oral folklore, and historic knowledge.',
+          title: '5,000+ Years of Living Continuity',
+          subtitle: 'Ancient customs, Sangam & Vedic literature, and craft guilds practiced daily across India.',
           icon: Icons.account_balance_rounded,
-          tag: 'Heritage',
+          tag: 'Importance',
         ),
         const WeavoraCard(
-          title: 'Empower Local Artisans',
-          subtitle: 'Give master weavers and craftspeople a dignified digital showcase.',
+          title: 'Unity in Cultural Diversity',
+          subtitle: 'Regional languages, festivals like Pongal, Diwali & Onam, and Atithi Devo Bhava bind communities.',
           icon: Icons.volunteer_activism_rounded,
           iconColor: AppTheme.warning,
           iconBackground: AppTheme.warningSoft,
-          tag: 'Artisans',
+          tag: 'Traditions',
         ),
         const WeavoraCard(
-          title: 'Festivals, Music & Roots',
-          subtitle: 'Celebrate seasonal traditions, folk rhythms, and heirloom culinary culture.',
+          title: 'Ecological & Artisan Wisdom',
+          subtitle: 'Stepwells, natural dyes, Yoga, Ayurveda, and handlooms sustain millions of livelihoods.',
           icon: Icons.music_note_rounded,
           iconColor: AppTheme.secondary,
           iconBackground: AppTheme.secondarySoft,
-          tag: 'Traditions',
+          tag: 'Heritage',
         ),
       ],
     );
@@ -497,31 +497,37 @@ class _ExploreTab extends StatelessWidget {
     required this.onCategoryChanged,
   });
 
-  static const _filters = ['All', 'Crafts', 'Sites', 'Folk Arts', 'Culinary'];
+  static const _filters = ['All', 'Crafts', 'Sites', 'Folk Arts', 'Traditions', 'Culinary'];
 
   static const _stories = [
     (
-      title: 'Kanchipuram Silk Weaving',
+      title: 'Kanchipuram & Banarasi Handloom Weaving',
       category: 'Crafts',
-      subtitle: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
+      subtitle: 'Mulberry silk and zari borders woven on pit looms · Importance: Sustains artisan guilds and GI heritage.',
       icon: Icons.texture_rounded,
     ),
     (
-      title: 'Stepwells & Stone Heritage',
+      title: 'Chola Temples & Rani ki Vav Stepwells',
       category: 'Sites',
-      subtitle: 'Architectural water sanctuaries showcasing geometric stone craftsmanship.',
+      subtitle: '11th-century granite temples and seven-storey water sanctuaries · Importance: Ancient ecological engineering.',
       icon: Icons.account_balance_rounded,
     ),
     (
-      title: 'Harvest Folk Rhythms',
+      title: 'Bharatanatyam, Classical Ragas & Folk Dances',
       category: 'Folk Arts',
-      subtitle: 'Seasonal melodies, percussion ensembles, and communal dances passed down orally.',
+      subtitle: 'Natya Shastra traditions passed via Guru-Shishya Parampara · Importance: Preserves poetry and regional identity.',
       icon: Icons.music_note_rounded,
     ),
     (
-      title: 'Heirloom Millet Kitchens',
+      title: 'Pongal, Diwali & Living Indian Customs',
+      category: 'Traditions',
+      subtitle: 'Harvest gratitude, rice-flour kolam floor art, and Atithi Devo Bhava · Importance: Strengthens social harmony.',
+      icon: Icons.celebration_rounded,
+    ),
+    (
+      title: 'Heirloom Millets, Spices & Ayurvedic Cuisine',
       category: 'Culinary',
-      subtitle: 'Indigenous grains, earthen cookware, and traditional festive community recipes.',
+      subtitle: 'Indigenous grains and banana-leaf Sadya balancing six tastes · Importance: Protects crop biodiversity.',
       icon: Icons.restaurant_rounded,
     ),
   ];

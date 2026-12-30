@@ -1,9 +1,13 @@
-import { FEATURED_CONTENT, HERITAGE_CATEGORIES } from '../data/heritage.data.js';
+import {
+  FEATURED_CONTENT,
+  HERITAGE_CATEGORIES,
+  INDIAN_CULTURAL_IMPORTANCE,
+} from '../data/heritage.data.js';
 import { UserModel } from '../models/user.model.js';
 import { listUserSessions } from '../utils/auth.security.js';
 
 /**
- * Returns aggregated dashboard data: user summary, categories, featured content, and navigation shortcuts.
+ * Returns aggregated dashboard data: user summary, categories, featured content, and cultural importance.
  */
 export function getDashboard(req, res) {
   const user = req.user?.sub ? UserModel.findById(req.user.sub) : null;
@@ -30,11 +34,12 @@ export function getDashboard(req, res) {
     stats: {
       totalStories,
       totalCategories: HERITAGE_CATEGORIES.length,
-      regionsDocumented: 14,
+      regionsDocumented: 28,
       activeSessions: activeSessions.length,
     },
     categories: HERITAGE_CATEGORIES,
     featuredContent: FEATURED_CONTENT,
+    culturalImportance: INDIAN_CULTURAL_IMPORTANCE,
     quickActions: [
       { id: 'explore', label: 'Explore Heritage', description: 'Browse all regional stories' },
       { id: 'categories', label: 'Categories', description: 'Filter by craft, site, or art' },
