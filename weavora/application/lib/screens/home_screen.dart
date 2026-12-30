@@ -335,6 +335,12 @@ class _HomeTab extends StatelessWidget {
           iconBackground: AppTheme.secondarySoft,
           tag: 'Heritage',
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/village-traditions'),
+          icon: const Icon(Icons.cottage_rounded, size: 18),
+          label: const Text('Explore Village Traditions & Rural Life'),
+        ),
       ],
     );
   }
@@ -424,6 +430,11 @@ class _DashboardTab extends StatelessWidget {
                       onPressed: () => onNavigateTab(2),
                       icon: const Icon(Icons.explore_rounded, size: 17),
                       label: const Text('Explore'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/village-traditions'),
+                      icon: const Icon(Icons.cottage_rounded, size: 17),
+                      label: const Text('Villages'),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenAbout,

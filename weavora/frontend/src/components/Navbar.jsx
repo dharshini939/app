@@ -9,6 +9,7 @@ import {
   LogoutIcon,
   MenuIcon,
   UserIcon,
+  VillageIcon,
   WeavoraLogo,
 } from './Icons.jsx';
 
@@ -16,6 +17,7 @@ export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
   { id: 'explore', label: 'Explore', icon: CompassIcon },
+  { id: 'village', label: 'Villages', icon: VillageIcon },
   { id: 'categories', label: 'Categories', icon: GridIcon },
   { id: 'profile', label: 'Profile', icon: UserIcon },
   { id: 'about', label: 'About', icon: InfoIcon },

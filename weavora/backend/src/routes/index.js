@@ -4,6 +4,7 @@ import dashboardRoutes from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
 import heritageRoutes from './heritage.routes.js';
 import profileRoutes from './profile.routes.js';
+import villageRoutes from './village.routes.js';
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use('/auth', authRoutes);
 router.use('/profile', profileRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/heritage', heritageRoutes);
+router.use('/village-traditions', villageRoutes);
 
 export default router;

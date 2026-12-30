@@ -60,9 +60,22 @@ CREATE TABLE IF NOT EXISTS heritage_entries (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS village_traditions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  title VARCHAR(180) NOT NULL,
+  pillar VARCHAR(64) NOT NULL,
+  region VARCHAR(120) NOT NULL,
+  summary TEXT NOT NULL,
+  practices TEXT NOT NULL,
+  community_significance TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_workspaces_owner_id ON workspaces (owner_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs (user_id);
 CREATE INDEX IF NOT EXISTS idx_heritage_category ON heritage_entries (category);
+CREATE INDEX IF NOT EXISTS idx_village_pillar ON village_traditions (pillar);

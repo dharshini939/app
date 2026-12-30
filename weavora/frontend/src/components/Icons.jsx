@@ -239,3 +239,14 @@ export function DashboardIcon() {
     </svg>
   );
 }
+
+export function VillageIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M3 21h18" />
+      <path d="M5 21V11l4-4 4 4v10" />
+      <path d="M13 21v-7l3-3 3 3v7" />
+      <path d="M9 21v-4" />
+    </svg>
+  );
+}

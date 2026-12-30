@@ -34,6 +34,17 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> fetchVillageTraditions({String pillar = 'All', String query = ''}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/village-traditions').replace(
+      queryParameters: {
+        if (pillar != 'All') 'pillar': pillar,
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+    final response = await _client.get(uri);
+    return _decodeResponse(response);
+  }
+
   Future<Map<String, dynamic>> register({
     required String fullName,
     required String username,

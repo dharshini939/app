@@ -11,6 +11,7 @@ import {
 import { getDashboard } from '../src/controllers/dashboard.controller.js';
 import { listHeritageEntries } from '../src/controllers/heritage.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
+import { listVillageTraditions } from '../src/controllers/village.controller.js';
 import { optionalAuth, requireAuth } from '../src/middleware/auth.middleware.js';
 import { UserModel } from '../src/models/user.model.js';
 import {
@@ -343,5 +344,25 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     listHeritageEntries({ query: { category: 'Traditions' } }, traditionsRes);
     assert.equal(traditionsRes.statusCode, 200);
     assert.ok(traditionsRes.body.entries.every((e) => e.category === 'Traditions'));
+  });
+
+  it('serves village traditions across lifestyle, occupations, and cultural practices', () => {
+    const allRes = createMockRes();
+    listVillageTraditions({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.equal(allRes.body.pillars.length, 5);
+    assert.ok(allRes.body.entries.length >= 6);
+
+    const occRes = createMockRes();
+    listVillageTraditions({ query: { pillar: 'Traditional Occupations' } }, occRes);
+    assert.equal(occRes.statusCode, 200);
+    assert.ok(occRes.body.entries.length >= 2);
+    assert.ok(occRes.body.entries.every((e) => e.pillar === 'Traditional Occupations'));
+
+    const searchRes = createMockRes();
+    listVillageTraditions({ query: { q: 'Kudimaramathu' } }, searchRes);
+    assert.equal(searchRes.statusCode, 200);
+    assert.equal(searchRes.body.entries.length, 1);
+    assert.equal(searchRes.body.entries[0].pillar, 'Cultural Practices');
   });
 });

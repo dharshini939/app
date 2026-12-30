@@ -173,18 +173,18 @@ export default function HomePage({ health, onNavigate, onSelectCategory }) {
 
       <section className="cta-banner">
         <div>
-          <h2>Help preserve living Indian heritage.</h2>
+          <h2>Explore India’s living villages &amp; heritage.</h2>
           <p>
-            Dive into regional stories, browse heritage categories, or share a local tradition from your community.
+            Discover rural lifestyles, traditional village occupations, heritage categories, or share a community story.
           </p>
         </div>
         <div className="hero-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate('explore')}>
-            <span>Explore Archive</span>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate('village')}>
+            <span>Village Traditions</span>
             <ArrowRightIcon />
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('about')}>
-            About Weavora
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('explore')}>
+            Explore Archive
           </button>
         </div>
       </section>

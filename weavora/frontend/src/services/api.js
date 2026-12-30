@@ -79,6 +79,14 @@ export function fetchHeritageEntries(category = 'All', query = '') {
   return request(`/heritage${qs ? `?${qs}` : ''}`);
 }
 
+export function fetchVillageTraditions(pillar = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (pillar && pillar !== 'All') params.set('pillar', pillar);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/village-traditions${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',

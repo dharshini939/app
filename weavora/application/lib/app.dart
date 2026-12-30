@@ -4,6 +4,7 @@ import 'core/theme/app_theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/village_traditions_screen.dart';
 
 class WeavoraApp extends StatelessWidget {
   const WeavoraApp({super.key});
@@ -19,6 +20,7 @@ class WeavoraApp extends StatelessWidget {
         '/': (_) => const HomeScreen(),
         '/login': (_) => const LoginScreen(),
         '/register': (_) => const RegisterScreen(),
+        '/village-traditions': (_) => const VillageTraditionsScreen(),
       },
     );
   }
