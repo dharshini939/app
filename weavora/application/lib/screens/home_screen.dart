@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _signOut() async {
+  Future<void> _signOut({bool allDevices = false}) async {
     final token = _authToken;
     setState(() {
       _currentUser = null;
@@ -46,9 +46,23 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     if (token != null) {
       try {
-        await _apiService.logout(token);
+        if (allDevices) {
+          await _apiService.logoutAll(token);
+        } else {
+          await _apiService.logout(token);
+        }
       } catch (_) {}
     }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          allDevices
+              ? 'Signed out from all active devices.'
+              : 'You have been securely signed out.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -64,6 +78,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (_currentUser != null)
+            IconButton(
+              tooltip: 'Logout',
+              onPressed: () => _signOut(),
+              icon: const Icon(Icons.logout_rounded),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: TextButton.icon(
@@ -96,7 +116,8 @@ class _HomeScreenState extends State<HomeScreen> {
             currentUser: _currentUser,
             onOpenLogin: () => _openAuthRoute('/login'),
             onOpenRegister: () => _openAuthRoute('/register'),
-            onSignOut: _signOut,
+            onSignOut: () => _signOut(),
+            onSignOutAll: () => _signOut(allDevices: true),
           ),
           const _AboutTab(),
         ],
@@ -370,12 +391,14 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegister;
   final VoidCallback onSignOut;
+  final VoidCallback onSignOutAll;
 
   const _ProfileTab({
     required this.currentUser,
     required this.onOpenLogin,
     required this.onOpenRegister,
     required this.onSignOut,
+    required this.onSignOutAll,
   });
 
   @override
@@ -427,10 +450,16 @@ class _ProfileTab extends StatelessWidget {
             tag: currentUser!.role,
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
+          ElevatedButton.icon(
             onPressed: onSignOut,
             icon: const Icon(Icons.logout_rounded, size: 18),
-            label: const Text('Sign Out'),
+            label: const Text('Logout Current Session'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: onSignOutAll,
+            icon: const Icon(Icons.devices_other_rounded, size: 18),
+            label: const Text('Logout All Devices'),
           ),
         ],
       );

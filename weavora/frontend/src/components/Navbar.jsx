@@ -5,6 +5,7 @@ import {
   GridIcon,
   HomeIcon,
   InfoIcon,
+  LogoutIcon,
   MenuIcon,
   UserIcon,
   WeavoraLogo,
@@ -18,13 +19,18 @@ export const NAV_ITEMS = [
   { id: 'about', label: 'About', icon: InfoIcon },
 ];
 
-export default function Navbar({ activeTab, onSelectTab, health, currentUser }) {
+export default function Navbar({ activeTab, onSelectTab, health, currentUser, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isOnline = health?.status === 'ok';
 
   function handleNavigate(tabId) {
     onSelectTab(tabId);
     setMobileOpen(false);
+  }
+
+  function handleLogoutClick() {
+    setMobileOpen(false);
+    onLogout?.();
   }
 
   return (
@@ -66,14 +72,25 @@ export default function Navbar({ activeTab, onSelectTab, health, currentUser }) 
           </span>
 
           {currentUser ? (
-            <button
-              type="button"
-              className="btn btn-secondary nav-user-chip"
-              onClick={() => handleNavigate('profile')}
-            >
-              <UserIcon />
-              <span>{currentUser.fullName.split(' ')[0]}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary nav-user-chip"
+                onClick={() => handleNavigate('profile')}
+              >
+                <UserIcon />
+                <span>{currentUser.fullName.split(' ')[0]}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary nav-logout-btn"
+                onClick={handleLogoutClick}
+                title="Sign out of current session"
+              >
+                <LogoutIcon />
+                <span>Logout</span>
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -112,7 +129,16 @@ export default function Navbar({ activeTab, onSelectTab, health, currentUser }) 
               </button>
             );
           })}
-          {!currentUser && (
+          {currentUser ? (
+            <button
+              type="button"
+              className="mobile-nav-item mobile-logout-item"
+              onClick={handleLogoutClick}
+            >
+              <LogoutIcon />
+              <span>Logout</span>
+            </button>
+          ) : (
             <button
               type="button"
               className={`mobile-nav-item ${activeTab === 'register' ? 'active' : ''}`}

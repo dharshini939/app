@@ -3,8 +3,11 @@ import {
   checkLoginLock,
   clearLoginFailures,
   hashPassword,
+  listUserSessions,
   recordFailedLogin,
+  revokeAllUserSessions,
   revokeToken,
+  revokeUserSession,
   signToken,
   verifyPassword,
 } from '../utils/auth.security.js';
@@ -77,17 +80,21 @@ export function register(req, res) {
     passwordHash: hashPassword(String(password)),
   });
 
-  const session = signToken({
-    sub: user.id,
-    email: user.email,
-    username: user.username,
-    role: user.role,
-  });
+  const session = signToken(
+    {
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
+    },
+    { userAgent: req.headers?.['user-agent'], rememberMe: true }
+  );
 
   return res.status(201).json({
     message: 'Account registered successfully.',
     user: sanitizeUser(user),
     token: session.token,
+    sessionId: session.sessionId,
     expiresAt: session.expiresAt,
   });
 }
@@ -155,13 +162,18 @@ export function login(req, res) {
       username: user.username,
       role: user.role,
     },
-    { expiresInSeconds: ttlSeconds }
+    {
+      expiresInSeconds: ttlSeconds,
+      userAgent: req.headers?.['user-agent'],
+      rememberMe: Boolean(rememberMe),
+    }
   );
 
   return res.json({
     message: 'Signed in successfully.',
     user: sanitizeUser(user),
     token: session.token,
+    sessionId: session.sessionId,
     expiresAt: session.expiresAt,
     expiresInSeconds: session.expiresInSeconds,
   });
@@ -175,15 +187,60 @@ export function getCurrentUser(req, res) {
   if (!user) {
     return res.status(404).json({ message: 'Authenticated user no longer exists.' });
   }
-  return res.json({ user: sanitizeUser(user) });
+  return res.json({
+    user: sanitizeUser(user),
+    sessionId: req.authPayload?.jti || null,
+  });
 }
 
 /**
- * Revokes the caller's active JWT session token.
+ * Lists all active, non-expired sessions for the authenticated user.
+ */
+export function getSessions(req, res) {
+  const sessions = listUserSessions(req.user?.sub, req.authPayload?.jti);
+  return res.json({ sessions });
+}
+
+/**
+ * Ends the caller's current session or a targeted session owned by the caller.
  */
 export function logout(req, res) {
+  const targetSessionId = req.body?.sessionId;
+  const userId = req.user?.sub;
+
+  if (targetSessionId && targetSessionId !== req.authPayload?.jti) {
+    const revoked = revokeUserSession(userId, targetSessionId);
+    if (!revoked) {
+      return res.status(404).json({ message: 'Session not found or already ended.' });
+    }
+    return res.json({
+      message: 'Selected session ended successfully.',
+      endedCurrentSession: false,
+      sessionId: targetSessionId,
+    });
+  }
+
   if (req.authPayload?.jti) {
     revokeToken(req.authPayload.jti, req.authPayload.exp);
   }
-  return res.json({ message: 'Signed out successfully.' });
+  return res.json({
+    message: 'Signed out successfully.',
+    endedCurrentSession: true,
+    sessionId: req.authPayload?.jti || null,
+  });
+}
+
+/**
+ * Ends all active sessions across every device for the authenticated user.
+ */
+export function logoutAll(req, res) {
+  const userId = req.user?.sub;
+  const revokedCount = revokeAllUserSessions(userId);
+  if (req.authPayload?.jti) {
+    revokeToken(req.authPayload.jti, req.authPayload.exp);
+  }
+  return res.json({
+    message: 'Signed out from all active sessions.',
+    revokedCount,
+  });
 }

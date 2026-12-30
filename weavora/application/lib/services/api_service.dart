@@ -69,12 +69,37 @@ class ApiService {
     return _decodeResponse(response);
   }
 
-  Future<void> logout(String token) async {
-    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/logout');
-    await _client.post(
+  Future<List<Map<String, dynamic>>> fetchSessions(String token) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/sessions');
+    final response = await _client.get(
       uri,
       headers: {'Authorization': 'Bearer $token'},
     );
+    final payload = _decodeResponse(response);
+    final rawList = payload['sessions'] as List<dynamic>? ?? [];
+    return rawList.cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> logout(String token, {String? sessionId}) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/logout');
+    final response = await _client.post(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(sessionId != null ? {'sessionId': sessionId} : {}),
+    );
+    return _decodeResponse(response);
+  }
+
+  Future<Map<String, dynamic>> logoutAll(String token) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/logout-all');
+    final response = await _client.post(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    return _decodeResponse(response);
   }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {

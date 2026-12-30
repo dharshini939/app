@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import {
   getCurrentUser,
+  getSessions,
   login,
   logout,
+  logoutAll,
   register,
 } from '../src/controllers/auth.controller.js';
 import { requireAuth } from '../src/middleware/auth.middleware.js';
@@ -190,5 +192,56 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
   it('rejects expired JWT tokens', () => {
     const expired = signToken({ sub: 1 }, { expiresInSeconds: -10 });
     assert.throws(() => verifyToken(expired.token), /expired/i);
+  });
+
+  it('tracks active sessions and ends single or all sessions cleanly', () => {
+    const regRes = registerSampleUser();
+    const sessionOneToken = regRes.body.token;
+    const sessionOneId = regRes.body.sessionId;
+
+    const loginRes = createMockRes();
+    login(
+      {
+        headers: { 'user-agent': 'Weavora Mobile App' },
+        body: { identifier: 'ananya@weavora.local', password: 'Weavora@2026' },
+      },
+      loginRes
+    );
+    const sessionTwoToken = loginRes.body.token;
+    const sessionTwoId = loginRes.body.sessionId;
+
+    const reqSessionTwo = { headers: { authorization: `Bearer ${sessionTwoToken}` } };
+    requireAuth(reqSessionTwo, createMockRes(), () => {});
+
+    const sessionsRes = createMockRes();
+    getSessions(reqSessionTwo, sessionsRes);
+    assert.equal(sessionsRes.statusCode, 200);
+    assert.equal(sessionsRes.body.sessions.length, 2);
+
+    const endOtherRes = createMockRes();
+    logout({ ...reqSessionTwo, body: { sessionId: sessionOneId } }, endOtherRes);
+    assert.equal(endOtherRes.statusCode, 200);
+    assert.equal(endOtherRes.body.endedCurrentSession, false);
+
+    const revokedOneRes = createMockRes();
+    requireAuth({ headers: { authorization: `Bearer ${sessionOneToken}` } }, revokedOneRes, () => {});
+    assert.equal(revokedOneRes.statusCode, 401);
+
+    const reqStillActive = { headers: { authorization: `Bearer ${sessionTwoToken}` } };
+    let stillValid = false;
+    requireAuth(reqStillActive, createMockRes(), () => {
+      stillValid = true;
+    });
+    assert.equal(stillValid, true);
+
+    const logoutAllRes = createMockRes();
+    logoutAll(reqStillActive, logoutAllRes);
+    assert.equal(logoutAllRes.statusCode, 200);
+    assert.equal(logoutAllRes.body.revokedCount, 1);
+
+    const afterAllRes = createMockRes();
+    requireAuth({ headers: { authorization: `Bearer ${sessionTwoToken}` } }, afterAllRes, () => {});
+    assert.equal(afterAllRes.statusCode, 401);
+    assert.ok(sessionTwoId);
   });
 });

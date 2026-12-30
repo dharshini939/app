@@ -6,6 +6,7 @@ const LOCK_DURATION_MS = 15 * 60 * 1000;
 
 const failedLoginAttempts = new Map();
 const revokedTokens = new Map();
+const activeSessions = new Map();
 
 function toBase64Url(input) {
   return Buffer.from(input)
@@ -37,14 +38,18 @@ export function verifyPassword(password, storedHash) {
 }
 
 /**
- * Signs an HMAC-SHA256 JWT token without external dependencies.
+ * Signs an HMAC-SHA256 JWT token and registers an active server session.
  */
-export function signToken(payload, { expiresInSeconds = 60 * 60 * 24, secret = DEFAULT_SECRET } = {}) {
+export function signToken(
+  payload,
+  { expiresInSeconds = 60 * 60 * 24, secret = DEFAULT_SECRET, userAgent = 'Web/App Client', rememberMe = false } = {}
+) {
   const now = Math.floor(Date.now() / 1000);
+  const jti = crypto.randomUUID();
   const header = { alg: 'HS256', typ: 'JWT' };
   const body = {
     ...payload,
-    jti: crypto.randomUUID(),
+    jti,
     iat: now,
     exp: now + expiresInSeconds,
   };
@@ -60,15 +65,31 @@ export function signToken(payload, { expiresInSeconds = 60 * 60 * 24, secret = D
     .replace(/\+/g, '-')
     .replace(/\//g, '_');
 
+  const expiresAt = new Date(body.exp * 1000).toISOString();
+  if (payload?.sub !== undefined) {
+    const nowIso = new Date().toISOString();
+    activeSessions.set(jti, {
+      jti,
+      userId: payload.sub,
+      userAgent: String(userAgent || 'Web/App Client').slice(0, 140),
+      rememberMe: Boolean(rememberMe),
+      createdAt: nowIso,
+      lastActiveAt: nowIso,
+      expiresAt,
+      expSeconds: body.exp,
+    });
+  }
+
   return {
+    sessionId: jti,
     token: `${signingInput}.${signature}`,
     expiresInSeconds,
-    expiresAt: new Date(body.exp * 1000).toISOString(),
+    expiresAt,
   };
 }
 
 /**
- * Verifies JWT signature, expiration, and revocation status.
+ * Verifies JWT signature, expiration, and active session / revocation status.
  */
 export function verifyToken(token, { secret = DEFAULT_SECRET } = {}) {
   if (!token || typeof token !== 'string') {
@@ -111,6 +132,7 @@ export function verifyToken(token, { secret = DEFAULT_SECRET } = {}) {
 
   const now = Math.floor(Date.now() / 1000);
   if (!payload.exp || payload.exp <= now) {
+    if (payload.jti) activeSessions.delete(payload.jti);
     throw new Error('Authentication token has expired.');
   }
 
@@ -118,12 +140,61 @@ export function verifyToken(token, { secret = DEFAULT_SECRET } = {}) {
     throw new Error('Session has been signed out.');
   }
 
+  if (payload.jti && activeSessions.has(payload.jti)) {
+    const session = activeSessions.get(payload.jti);
+    session.lastActiveAt = new Date().toISOString();
+  }
+
   return payload;
 }
 
 export function revokeToken(jti, expSeconds) {
-  if (!jti) return;
+  if (!jti) return false;
+  activeSessions.delete(jti);
   revokedTokens.set(jti, expSeconds || Math.floor(Date.now() / 1000) + 86400);
+  return true;
+}
+
+export function listUserSessions(userId, currentJti = null) {
+  const now = Math.floor(Date.now() / 1000);
+  const list = [];
+  for (const [jti, session] of activeSessions.entries()) {
+    if (session.expSeconds <= now) {
+      activeSessions.delete(jti);
+      continue;
+    }
+    if (session.userId === userId) {
+      list.push({
+        sessionId: session.jti,
+        userAgent: session.userAgent,
+        rememberMe: session.rememberMe,
+        createdAt: session.createdAt,
+        lastActiveAt: session.lastActiveAt,
+        expiresAt: session.expiresAt,
+        isCurrent: session.jti === currentJti,
+      });
+    }
+  }
+  return list;
+}
+
+export function revokeUserSession(userId, targetJti) {
+  const session = activeSessions.get(targetJti);
+  if (!session || session.userId !== userId) {
+    return false;
+  }
+  return revokeToken(targetJti, session.expSeconds);
+}
+
+export function revokeAllUserSessions(userId) {
+  let count = 0;
+  for (const [jti, session] of activeSessions.entries()) {
+    if (session.userId === userId) {
+      revokeToken(jti, session.expSeconds);
+      count += 1;
+    }
+  }
+  return count;
 }
 
 export function checkLoginLock(key) {
@@ -167,4 +238,5 @@ export function clearLoginFailures(key) {
 export function resetSecurityState() {
   failedLoginAttempts.clear();
   revokedTokens.clear();
+  activeSessions.clear();
 }

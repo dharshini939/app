@@ -11,6 +11,7 @@ import {
   fetchCurrentUser,
   fetchHealth,
   getStoredToken,
+  logoutAllSessions,
   logoutUser,
 } from './services/api.js';
 
@@ -18,6 +19,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [exploreCategory, setExploreCategory] = useState('All');
   const [currentUser, setCurrentUser] = useState(null);
+  const [logoutNotice, setLogoutNotice] = useState('');
   const [health, setHealth] = useState(null);
 
   useEffect(() => {
@@ -30,6 +32,15 @@ export default function App() {
         .then((res) => setCurrentUser(res.user))
         .catch(() => clearStoredToken());
     }
+
+    function handleStorageSync(event) {
+      if (event.key === 'weavora_auth_token' && !event.newValue) {
+        setCurrentUser(null);
+      }
+    }
+
+    window.addEventListener('storage', handleStorageSync);
+    return () => window.removeEventListener('storage', handleStorageSync);
   }, []);
 
   function handleOpenCategory(categoryId) {
@@ -38,6 +49,7 @@ export default function App() {
   }
 
   function handleRegistered(user) {
+    setLogoutNotice('');
     setCurrentUser(user);
     setActiveTab('profile');
   }
@@ -45,6 +57,15 @@ export default function App() {
   async function handleSignOut() {
     await logoutUser();
     setCurrentUser(null);
+    setLogoutNotice('You have been securely signed out.');
+    setActiveTab('profile');
+  }
+
+  async function handleSignOutAll() {
+    const res = await logoutAllSessions();
+    setCurrentUser(null);
+    setLogoutNotice(res?.message || 'Signed out from all active sessions.');
+    setActiveTab('profile');
   }
 
   return (
@@ -54,6 +75,7 @@ export default function App() {
         onSelectTab={setActiveTab}
         health={health}
         currentUser={currentUser}
+        onLogout={handleSignOut}
       />
 
       <main className="app-main">
@@ -71,8 +93,14 @@ export default function App() {
         {activeTab === 'profile' && (
           <ProfilePage
             currentUser={currentUser}
-            onAuthSuccess={setCurrentUser}
+            logoutNotice={logoutNotice}
+            onClearNotice={() => setLogoutNotice('')}
+            onAuthSuccess={(user) => {
+              setLogoutNotice('');
+              setCurrentUser(user);
+            }}
             onSignOut={handleSignOut}
+            onSignOutAll={handleSignOutAll}
             onGoToRegister={() => setActiveTab('register')}
           />
         )}
@@ -99,13 +127,19 @@ export default function App() {
                 {item.label}
               </button>
             ))}
-            <button
-              type="button"
-              className="footer-link-btn"
-              onClick={() => setActiveTab('register')}
-            >
-              Register
-            </button>
+            {currentUser ? (
+              <button type="button" className="footer-link-btn" onClick={handleSignOut}>
+                Logout
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="footer-link-btn"
+                onClick={() => setActiveTab('register')}
+              >
+                Register
+              </button>
+            )}
           </div>
         </div>
       </footer>

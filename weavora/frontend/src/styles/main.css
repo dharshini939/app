@@ -797,6 +797,71 @@ textarea {
   color: var(--color-text-muted);
 }
 
+.nav-logout-btn {
+  padding: 0.4rem 0.78rem;
+  font-size: 0.82rem;
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: var(--color-danger-soft);
+}
+
+.nav-logout-btn:hover {
+  background: #fee2e2;
+}
+
+.btn-danger-outline {
+  background: var(--color-surface);
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.btn-danger-outline:hover {
+  background: var(--color-danger-soft);
+}
+
+.session-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.session-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.session-meta {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-top: 0.2rem;
+}
+
+.current-session-pill {
+  background: var(--color-success-soft);
+  color: #047857;
+}
+
+.mobile-logout-item {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: var(--color-danger-soft);
+}
+
 .app-footer {
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);

@@ -1,17 +1,54 @@
-import { useState } from 'react';
-import { ArrowRightIcon, LayersIcon, ShieldIcon, UserIcon, WeavoraLogo } from '../components/Icons.jsx';
-import { loginUser } from '../services/api.js';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRightIcon,
+  LayersIcon,
+  LogoutIcon,
+  ShieldIcon,
+  UserIcon,
+  WeavoraLogo,
+} from '../components/Icons.jsx';
+import {
+  fetchSessions,
+  getSessionMeta,
+  loginUser,
+  logoutUser,
+} from '../services/api.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
 
-export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onGoToRegister }) {
+export default function ProfilePage({
+  currentUser,
+  logoutNotice,
+  onClearNotice,
+  onAuthSuccess,
+  onSignOut,
+  onSignOutAll,
+  onGoToRegister,
+}) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [sessions, setSessions] = useState([]);
+  const [loadingSessions, setLoadingSessions] = useState(false);
+  const [endingSession, setEndingSession] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setSessions([]);
+      return;
+    }
+
+    setLoadingSessions(true);
+    fetchSessions()
+      .then((res) => setSessions(res.sessions || []))
+      .catch(() => setSessions([]))
+      .finally(() => setLoadingSessions(false));
+  }, [currentUser]);
 
   function validateLoginInputs() {
     const trimmedId = identifier.trim();
@@ -33,6 +70,7 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
   async function handleSubmit(event) {
     event.preventDefault();
     setFeedback(null);
+    onClearNotice?.();
 
     const validationError = validateLoginInputs();
     if (validationError) {
@@ -62,9 +100,26 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
     }
   }
 
+  async function handleEndSingleSession(sessionId) {
+    setEndingSession(true);
+    try {
+      await logoutUser(sessionId);
+      setSessions((prev) => prev.filter((item) => item.sessionId !== sessionId));
+      setFeedback({ type: 'success', text: 'Selected device session has been ended.' });
+    } catch (error) {
+      setFeedback({ type: 'error', text: error.message });
+    } finally {
+      setEndingSession(false);
+    }
+  }
+
   if (currentUser) {
+    const sessionMeta = getSessionMeta();
+
     return (
       <div className="profile-shell">
+        {feedback && <div className={`alert ${feedback.type}`}>{feedback.text}</div>}
+
         <div className="card profile-banner">
           <div className="profile-avatar">
             <UserIcon />
@@ -81,9 +136,15 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
               {currentUser.interest && <span className="tag-pill">{currentUser.interest}</span>}
             </div>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={onSignOut}>
-            Sign Out
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-secondary" onClick={onSignOut}>
+              <LogoutIcon />
+              <span>Logout</span>
+            </button>
+            <button type="button" className="btn btn-danger-outline" onClick={onSignOutAll}>
+              Logout All Devices
+            </button>
+          </div>
         </div>
 
         <div className="card-grid" style={{ marginTop: '1.25rem' }}>
@@ -98,14 +159,62 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
             <div className="card-icon teal">
               <ShieldIcon />
             </div>
-            <h3>Verified Session</h3>
+            <h3>Session Security</h3>
             <p>
-              {currentUser.lastLoginAt
-                ? `Authenticated session active (last sign-in: ${new Date(currentUser.lastLoginAt).toLocaleString()}).`
-                : 'Your Weavora account session is authenticated and active.'}
+              {sessionMeta?.expiresAt
+                ? `Active JWT session expires on ${new Date(sessionMeta.expiresAt).toLocaleString()}.`
+                : 'Your authenticated Weavora session is active and protected.'}
             </p>
           </article>
         </div>
+
+        <section className="card" style={{ marginTop: '1.25rem' }}>
+          <div className="card-title-row" style={{ marginBottom: '0.75rem' }}>
+            <h3>Active Sessions</h3>
+            <span className="tag-pill">
+              {loadingSessions ? 'Refreshing...' : `${sessions.length} active`}
+            </span>
+          </div>
+
+          {sessions.length === 0 ? (
+            <p style={{ fontSize: '0.88rem', color: '#64748b' }}>
+              {loadingSessions
+                ? 'Loading active sessions...'
+                : 'Session details are active on this client.'}
+            </p>
+          ) : (
+            <div className="session-list">
+              {sessions.map((session) => (
+                <div key={session.sessionId} className="session-item">
+                  <div>
+                    <div className="session-title">
+                      <span>{session.userAgent || 'Weavora Client'}</span>
+                      {session.isCurrent && <span className="tag-pill current-session-pill">Current</span>}
+                    </div>
+                    <p className="session-meta">
+                      Signed in: {new Date(session.createdAt).toLocaleString()} · Expires:{' '}
+                      {new Date(session.expiresAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  {session.isCurrent ? (
+                    <button type="button" className="btn btn-secondary" onClick={onSignOut}>
+                      Logout
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-danger-outline"
+                      disabled={endingSession}
+                      onClick={() => handleEndSingleSession(session.sessionId)}
+                    >
+                      End Session
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     );
   }
@@ -119,6 +228,7 @@ export default function ProfilePage({ currentUser, onAuthSuccess, onSignOut, onG
           <p>Authenticate with your email or username to access your curator profile.</p>
         </div>
 
+        {logoutNotice && <div className="alert success">{logoutNotice}</div>}
         {feedback && <div className={`alert ${feedback.type}`}>{feedback.text}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
