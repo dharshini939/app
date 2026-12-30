@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
-import Navbar from './components/Navbar.jsx';
-import AuthPage from './pages/AuthPage.jsx';
+import Navbar, { NAV_ITEMS } from './components/Navbar.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import CategoriesPage from './pages/CategoriesPage.jsx';
+import ExplorePage from './pages/ExplorePage.jsx';
 import HomePage from './pages/HomePage.jsx';
-import WorkspacesPage from './pages/WorkspacesPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import { fetchHealth } from './services/api.js';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('home');
+  const [exploreCategory, setExploreCategory] = useState('All');
+  const [currentUser, setCurrentUser] = useState(null);
   const [health, setHealth] = useState(null);
 
   useEffect(() => {
@@ -15,16 +19,58 @@ export default function App() {
       .catch(() => setHealth({ status: 'offline' }));
   }, []);
 
+  function handleOpenCategory(categoryId) {
+    setExploreCategory(categoryId || 'All');
+    setActiveTab('explore');
+  }
+
   return (
     <div className="app-shell">
-      <Navbar activeTab={activeTab} onSelectTab={setActiveTab} health={health} />
+      <Navbar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        health={health}
+        currentUser={currentUser}
+      />
+
       <main className="app-main">
-        {activeTab === 'overview' && <HomePage health={health} onNavigate={setActiveTab} />}
-        {activeTab === 'workspaces' && <WorkspacesPage />}
-        {activeTab === 'auth' && <AuthPage />}
+        {activeTab === 'home' && (
+          <HomePage
+            health={health}
+            onNavigate={setActiveTab}
+            onSelectCategory={handleOpenCategory}
+          />
+        )}
+        {activeTab === 'explore' && <ExplorePage initialCategory={exploreCategory} />}
+        {activeTab === 'categories' && (
+          <CategoriesPage onSelectCategory={handleOpenCategory} />
+        )}
+        {activeTab === 'profile' && (
+          <ProfilePage
+            currentUser={currentUser}
+            onAuthSuccess={setCurrentUser}
+            onSignOut={() => setCurrentUser(null)}
+          />
+        )}
+        {activeTab === 'about' && <AboutPage />}
       </main>
+
       <footer className="app-footer">
-        Weavora · Preserving Culture, Craft &amp; Living Heritage
+        <div className="footer-inner">
+          <span>Weavora · Preserving Culture, Craft &amp; Living Heritage</span>
+          <div className="footer-links">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="footer-link-btn"
+                onClick={() => setActiveTab(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </footer>
     </div>
   );

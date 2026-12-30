@@ -36,6 +36,7 @@ const HERITAGE_PURPOSE = [
 
 const HERITAGE_PILLARS = [
   {
+    id: 'Crafts',
     title: 'Handloom & Traditional Crafts',
     badge: 'Artisans',
     description:
@@ -44,6 +45,7 @@ const HERITAGE_PILLARS = [
     tone: '',
   },
   {
+    id: 'Sites',
     title: 'Monuments & Sacred Sites',
     badge: 'Architecture',
     description:
@@ -52,6 +54,7 @@ const HERITAGE_PILLARS = [
     tone: 'amber',
   },
   {
+    id: 'Folk Arts',
     title: 'Festivals, Music & Folk Arts',
     badge: 'Traditions',
     description:
@@ -60,6 +63,7 @@ const HERITAGE_PILLARS = [
     tone: 'teal',
   },
   {
+    id: 'Culinary',
     title: 'Culinary & Community Roots',
     badge: 'Heritage',
     description:
@@ -69,12 +73,11 @@ const HERITAGE_PILLARS = [
   },
 ];
 
-export default function HomePage({ health, onNavigate }) {
+export default function HomePage({ health, onNavigate, onSelectCategory }) {
   const apiState = health?.status === 'ok' ? 'Connected' : 'Standby';
 
   return (
     <div>
-      {/* Hero Section */}
       <section className="hero-card hero-editorial">
         <div className="hero-copy">
           <span className="hero-eyebrow">
@@ -89,12 +92,12 @@ export default function HomePage({ health, onNavigate }) {
           </p>
 
           <div className="hero-actions" style={{ marginTop: '1.35rem' }}>
-            <button type="button" className="btn btn-hero-light" onClick={() => onNavigate('workspaces')}>
-              <span>Explore Heritage Collections</span>
+            <button type="button" className="btn btn-hero-light" onClick={() => onNavigate('explore')}>
+              <span>Explore Heritage</span>
               <ArrowRightIcon />
             </button>
-            <button type="button" className="btn btn-hero-ghost" onClick={() => onNavigate('auth')}>
-              Contribute a Story
+            <button type="button" className="btn btn-hero-ghost" onClick={() => onNavigate('categories')}>
+              Browse Categories
             </button>
           </div>
         </div>
@@ -108,7 +111,6 @@ export default function HomePage({ health, onNavigate }) {
         </div>
       </section>
 
-      {/* Impact Metrics */}
       <section className="metrics-grid" aria-label="Cultural heritage highlights">
         <div className="metric-card">
           <div className="metric-label">Heritage Pillars</div>
@@ -132,7 +134,6 @@ export default function HomePage({ health, onNavigate }) {
         </div>
       </section>
 
-      {/* Purpose Section */}
       <div className="section-header">
         <div>
           <h2 className="section-title">Our Culture &amp; Heritage Purpose</h2>
@@ -159,12 +160,11 @@ export default function HomePage({ health, onNavigate }) {
         })}
       </section>
 
-      {/* Heritage Pillars */}
       <div className="section-header">
         <div>
           <h2 className="section-title">Pillars of Cultural Discovery</h2>
           <p className="section-subtitle">
-            Curated categories designed to document and celebrate heritage across regions.
+            Select any pillar to explore curated stories and traditions.
           </p>
         </div>
       </div>
@@ -173,7 +173,12 @@ export default function HomePage({ health, onNavigate }) {
         {HERITAGE_PILLARS.map((pillar) => {
           const Icon = pillar.icon;
           return (
-            <article key={pillar.title} className="card">
+            <article
+              key={pillar.title}
+              className="card"
+              style={{ cursor: 'pointer' }}
+              onClick={() => onSelectCategory(pillar.id)}
+            >
               <div className={`card-icon ${pillar.tone}`}>
                 <Icon />
               </div>
@@ -187,21 +192,20 @@ export default function HomePage({ health, onNavigate }) {
         })}
       </section>
 
-      {/* Closing CTA */}
       <section className="cta-banner">
         <div>
           <h2>Help keep living traditions vibrant.</h2>
           <p>
-            Browse curated heritage spaces or sign in to document regional artisans, monuments, and cultural stories.
+            Explore curated heritage collections, view your curator profile, or learn more about Weavora.
           </p>
         </div>
         <div className="hero-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate('workspaces')}>
-            <span>Browse Collections</span>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate('explore')}>
+            <span>Explore Archive</span>
             <ArrowRightIcon />
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('auth')}>
-            Sign In
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('about')}>
+            About Weavora
           </button>
         </div>
       </section>

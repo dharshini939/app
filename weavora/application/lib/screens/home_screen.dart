@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/config/app_config.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/weavora_card.dart';
 import '../widgets/weavora_logo.dart';
@@ -12,6 +13,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  String _exploreCategory = 'All';
+
+  void _openExploreWithCategory(String category) {
+    setState(() {
+      _exploreCategory = category;
+      _selectedIndex = 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             WeavoraLogo(size: 32),
             SizedBox(width: 10),
-            Text('Weavora'),
+            Text(AppConfig.appName),
           ],
         ),
         actions: [
@@ -42,16 +51,22 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          _OverviewTab(),
-          _WorkspacesTab(),
-          _ArchitectureTab(),
+        children: [
+          _HomeTab(onExplore: () => setState(() => _selectedIndex = 1)),
+          _ExploreTab(
+            selectedCategory: _exploreCategory,
+            onCategoryChanged: (cat) => setState(() => _exploreCategory = cat),
+          ),
+          _CategoriesTab(onSelectCategory: _openExploreWithCategory),
+          _ProfileTab(onOpenLogin: () => Navigator.pushNamed(context, '/login')),
+          const _AboutTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         backgroundColor: AppTheme.surface,
         indicatorColor: AppTheme.primarySoft,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
@@ -60,14 +75,24 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.collections_bookmark_outlined),
-            selectedIcon: Icon(Icons.collections_bookmark_rounded, color: AppTheme.primary),
-            label: 'Collections',
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded, color: AppTheme.primary),
+            label: 'Explore',
           ),
           NavigationDestination(
-            icon: Icon(Icons.hub_outlined),
-            selectedIcon: Icon(Icons.hub_rounded, color: AppTheme.primary),
-            label: 'Platform',
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view_rounded, color: AppTheme.primary),
+            label: 'Categories',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded, color: AppTheme.primary),
+            label: 'Profile',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.info_outline_rounded),
+            selectedIcon: Icon(Icons.info_rounded, color: AppTheme.primary),
+            label: 'About',
           ),
         ],
       ),
@@ -75,8 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _OverviewTab extends StatelessWidget {
-  const _OverviewTab();
+class _HomeTab extends StatelessWidget {
+  final VoidCallback onExplore;
+
+  const _HomeTab({required this.onExplore});
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +157,16 @@ class _OverviewTab extends StatelessWidget {
                   height: 1.45,
                 ),
               ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.primary,
+                ),
+                onPressed: onExplore,
+                icon: const Icon(Icons.explore_rounded, size: 18),
+                label: const Text('Explore Heritage'),
+              ),
             ],
           ),
         ),
@@ -173,89 +210,230 @@ class _OverviewTab extends StatelessWidget {
           iconBackground: AppTheme.secondarySoft,
           tag: 'Traditions',
         ),
+      ],
+    );
+  }
+}
+
+class _ExploreTab extends StatelessWidget {
+  final String selectedCategory;
+  final ValueChanged<String> onCategoryChanged;
+
+  const _ExploreTab({
+    required this.selectedCategory,
+    required this.onCategoryChanged,
+  });
+
+  static const _filters = ['All', 'Crafts', 'Sites', 'Folk Arts', 'Culinary'];
+
+  static const _stories = [
+    (
+      title: 'Kanchipuram Silk Weaving',
+      category: 'Crafts',
+      subtitle: 'Pure mulberry silk and zari weaving traditions preserved across artisan guilds.',
+      icon: Icons.texture_rounded,
+    ),
+    (
+      title: 'Stepwells & Stone Heritage',
+      category: 'Sites',
+      subtitle: 'Architectural water sanctuaries showcasing geometric stone craftsmanship.',
+      icon: Icons.account_balance_rounded,
+    ),
+    (
+      title: 'Harvest Folk Rhythms',
+      category: 'Folk Arts',
+      subtitle: 'Seasonal melodies, percussion ensembles, and communal dances passed down orally.',
+      icon: Icons.music_note_rounded,
+    ),
+    (
+      title: 'Heirloom Millet Kitchens',
+      category: 'Culinary',
+      subtitle: 'Indigenous grains, earthen cookware, and traditional festive community recipes.',
+      icon: Icons.restaurant_rounded,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = selectedCategory == 'All'
+        ? _stories
+        : _stories.where((item) => item.category == selectedCategory).toList();
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _filters.map((filter) {
+              final active = filter == selectedCategory;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(filter),
+                  selected: active,
+                  onSelected: (_) => onCategoryChanged(filter),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...visible.map(
+          (story) => WeavoraCard(
+            title: story.title,
+            subtitle: story.subtitle,
+            icon: story.icon,
+            tag: story.category,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CategoriesTab extends StatelessWidget {
+  final ValueChanged<String> onSelectCategory;
+
+  const _CategoriesTab({required this.onSelectCategory});
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      ('Crafts', 'Handloom & Textiles', 'Woven textiles, ikat, pottery, and regional craft lineages.', Icons.texture_rounded),
+      ('Sites', 'Monuments & Sacred Sites', 'Temples, stepwells, forts, and stone conservation stories.', Icons.temple_hindu_rounded),
+      ('Folk Arts', 'Festivals & Folk Arts', 'Seasonal celebrations, classical rhythms, and oral folklore.', Icons.theater_comedy_rounded),
+      ('Culinary', 'Culinary & Regional Roots', 'Heirloom recipes, indigenous ingredients, and traditions.', Icons.restaurant_menu_rounded),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: items
+          .map(
+            (item) => InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => onSelectCategory(item.$1),
+              child: WeavoraCard(
+                title: item.$2,
+                subtitle: item.$3,
+                icon: item.$4,
+                tag: 'Explore →',
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  final VoidCallback onOpenLogin;
+
+  const _ProfileTab({required this.onOpenLogin});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 26,
+                  backgroundColor: AppTheme.primarySoft,
+                  child: Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Community Curator',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Sign in to save heritage collections and submit stories.',
+                        style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        const WeavoraCard(
+          title: 'Saved Heritage Stories',
+          subtitle: 'Keep track of crafts, landmarks, and cultural records you follow.',
+          icon: Icons.bookmark_rounded,
+          tag: 'Curator',
+        ),
         const SizedBox(height: 8),
         ElevatedButton.icon(
-          onPressed: () => Navigator.pushNamed(context, '/login'),
-          icon: const Icon(Icons.edit_note_rounded, size: 19),
-          label: const Text('Sign In to Contribute a Story'),
+          onPressed: onOpenLogin,
+          icon: const Icon(Icons.login_rounded, size: 18),
+          label: const Text('Sign In / Create Account'),
         ),
       ],
     );
   }
 }
 
-class _WorkspacesTab extends StatelessWidget {
-  const _WorkspacesTab();
+class _AboutTab extends StatelessWidget {
+  const _AboutTab();
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: const [
+        Card(
+          child: Padding(
+            padding: EdgeInsets.all(18),
+            child: Row(
+              children: [
+                WeavoraLogo(size: 48),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppConfig.appFullName,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        AppConfig.appTagline,
+                        style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 14),
         WeavoraCard(
-          title: 'Handloom & Textiles',
-          subtitle: 'Documenting natural dyes, loom lineages, and woven cultural motifs.',
-          icon: Icons.texture_rounded,
-          tag: 'Artisans',
+          title: 'Culture & Heritage Mission',
+          subtitle: 'Dedicated to preserving living traditions, artisan crafts, and regional memory.',
+          icon: Icons.public_rounded,
+          tag: 'Mission',
         ),
         WeavoraCard(
-          title: 'Sacred Sites & Monuments',
-          subtitle: 'Architectural heritage, stone carvings, and regional conservation stories.',
-          icon: Icons.temple_hindu_rounded,
-          iconColor: AppTheme.warning,
-          iconBackground: AppTheme.warningSoft,
-          tag: 'Landmarks',
-        ),
-        WeavoraCard(
-          title: 'Folk Arts & Oral Histories',
-          subtitle: 'Community melodies, regional dances, and storytelling passed across generations.',
-          icon: Icons.theater_comedy_rounded,
-          iconColor: AppTheme.success,
-          iconBackground: AppTheme.successSoft,
-          tag: 'Folklore',
-        ),
-      ],
-    );
-  }
-}
-
-class _ArchitectureTab extends StatelessWidget {
-  const _ArchitectureTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: const [
-        WeavoraCard(
-          title: 'Frontend Web',
-          subtitle: 'React + Vite client inside weavora/frontend/.',
-          icon: Icons.web_rounded,
-          tag: 'Web',
-        ),
-        WeavoraCard(
-          title: 'Backend API',
-          subtitle: 'Node.js + Express service inside weavora/backend/.',
-          icon: Icons.dns_rounded,
+          title: 'Cross-Platform Architecture',
+          subtitle: 'React Web, Node.js Express API, SQL Database, and Flutter Mobile Client.',
+          icon: Icons.layers_rounded,
           iconColor: AppTheme.secondary,
           iconBackground: AppTheme.secondarySoft,
-          tag: 'REST',
-        ),
-        WeavoraCard(
-          title: 'Database',
-          subtitle: 'SQL schema, migrations, and seeds inside weavora/database/.',
-          icon: Icons.storage_rounded,
-          iconColor: AppTheme.success,
-          iconBackground: AppTheme.successSoft,
-          tag: 'SQL',
-        ),
-        WeavoraCard(
-          title: 'Application',
-          subtitle: 'Cross-platform Flutter client inside weavora/application/.',
-          icon: Icons.smartphone_rounded,
-          iconColor: AppTheme.warning,
-          iconBackground: AppTheme.warningSoft,
-          tag: 'Mobile',
+          tag: 'Platform',
         ),
       ],
     );

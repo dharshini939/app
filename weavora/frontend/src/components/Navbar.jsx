@@ -1,24 +1,48 @@
-import { DashboardIcon, LayersIcon, ShieldIcon, WeavoraLogo } from './Icons.jsx';
+import { useState } from 'react';
+import {
+  CloseIcon,
+  CompassIcon,
+  GridIcon,
+  HomeIcon,
+  InfoIcon,
+  MenuIcon,
+  UserIcon,
+  WeavoraLogo,
+} from './Icons.jsx';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Home', icon: DashboardIcon },
-  { id: 'workspaces', label: 'Collections', icon: LayersIcon },
-  { id: 'auth', label: 'Sign In', icon: ShieldIcon },
+export const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: HomeIcon },
+  { id: 'explore', label: 'Explore', icon: CompassIcon },
+  { id: 'categories', label: 'Categories', icon: GridIcon },
+  { id: 'profile', label: 'Profile', icon: UserIcon },
+  { id: 'about', label: 'About', icon: InfoIcon },
 ];
 
-export default function Navbar({ activeTab, onSelectTab, health }) {
+export default function Navbar({ activeTab, onSelectTab, health, currentUser }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const isOnline = health?.status === 'ok';
+
+  function handleNavigate(tabId) {
+    onSelectTab(tabId);
+    setMobileOpen(false);
+  }
 
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <div className="brand-group" onClick={() => onSelectTab('overview')} role="button" tabIndex={0}>
-          <WeavoraLogo size={32} />
+        <div
+          className="brand-group"
+          onClick={() => handleNavigate('home')}
+          onKeyDown={(e) => e.key === 'Enter' && handleNavigate('home')}
+          role="button"
+          tabIndex={0}
+        >
+          <WeavoraLogo size={34} />
           <span className="brand-name">Weavora</span>
-          <span className="brand-tag">Culture &amp; Heritage</span>
+          <span className="brand-tag">Living Heritage</span>
         </div>
 
-        <nav className="nav-links" aria-label="Primary navigation">
+        <nav className="nav-links desktop-nav" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -26,7 +50,7 @@ export default function Navbar({ activeTab, onSelectTab, health }) {
                 key={item.id}
                 type="button"
                 className={`nav-tab ${activeTab === item.id ? 'active' : ''}`}
-                onClick={() => onSelectTab(item.id)}
+                onClick={() => handleNavigate(item.id)}
               >
                 <Icon />
                 <span>{item.label}</span>
@@ -38,10 +62,50 @@ export default function Navbar({ activeTab, onSelectTab, health }) {
         <div className="nav-actions">
           <span className={`status-pill ${isOnline ? 'online' : 'offline'}`}>
             <span className="status-dot" />
-            {isOnline ? `Archive API Live` : 'API Standby'}
+            {isOnline ? 'Archive Live' : 'API Standby'}
           </span>
+
+          {currentUser && (
+            <button
+              type="button"
+              className="btn btn-secondary nav-user-chip"
+              onClick={() => handleNavigate('profile')}
+            >
+              <UserIcon />
+              <span>{currentUser.fullName.split(' ')[0]}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-secondary mobile-menu-btn"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <nav className="mobile-nav" aria-label="Mobile navigation">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`mobile-nav-item ${activeTab === item.id ? 'active' : ''}`}
+                onClick={() => handleNavigate(item.id)}
+              >
+                <Icon />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }
