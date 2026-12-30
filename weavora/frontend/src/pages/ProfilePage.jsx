@@ -12,10 +12,25 @@ import {
   getSessionMeta,
   loginUser,
   logoutUser,
+  updateProfile,
 } from '../services/api.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
+const HERITAGE_INTERESTS = [
+  'Handloom & Crafts',
+  'Monuments & Sacred Sites',
+  'Festivals & Folk Arts',
+  'Culinary & Indigenous Roots',
+];
+
+function getInitials(name) {
+  const parts = String(name || 'W')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2);
+  return parts.map((p) => p[0]?.toUpperCase() || '').join('') || 'W';
+}
 
 export default function ProfilePage({
   currentUser,
@@ -33,6 +48,17 @@ export default function ProfilePage({
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [isEditing, setIsEditing] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    fullName: '',
+    username: '',
+    phone: '',
+    region: '',
+    interest: HERITAGE_INTERESTS[0],
+    bio: '',
+  });
+
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
   const [endingSession, setEndingSession] = useState(false);
@@ -40,8 +66,18 @@ export default function ProfilePage({
   useEffect(() => {
     if (!currentUser) {
       setSessions([]);
+      setIsEditing(false);
       return;
     }
+
+    setProfileForm({
+      fullName: currentUser.fullName || '',
+      username: currentUser.username || '',
+      phone: currentUser.phone || '',
+      region: currentUser.region || '',
+      interest: currentUser.interest || HERITAGE_INTERESTS[0],
+      bio: currentUser.bio || '',
+    });
 
     setLoadingSessions(true);
     fetchSessions()
@@ -100,6 +136,46 @@ export default function ProfilePage({
     }
   }
 
+  async function handleSaveProfile(event) {
+    event.preventDefault();
+    setFeedback(null);
+
+    if (profileForm.fullName.trim().length < 2) {
+      setFeedback({ type: 'error', text: 'Full name must be at least 2 characters.' });
+      return;
+    }
+    if (!USERNAME_PATTERN.test(profileForm.username.trim())) {
+      setFeedback({
+        type: 'error',
+        text: 'Username must be 3–30 characters (letters, numbers, or underscores).',
+      });
+      return;
+    }
+    if (!profileForm.region.trim()) {
+      setFeedback({ type: 'error', text: 'City or region cannot be empty.' });
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      const res = await updateProfile({
+        fullName: profileForm.fullName.trim(),
+        username: profileForm.username.trim(),
+        phone: profileForm.phone.trim(),
+        region: profileForm.region.trim(),
+        interest: profileForm.interest,
+        bio: profileForm.bio.trim(),
+      });
+      onAuthSuccess(res.user);
+      setIsEditing(false);
+      setFeedback({ type: 'success', text: res.message || 'Account information updated.' });
+    } catch (error) {
+      setFeedback({ type: 'error', text: error.message });
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   async function handleEndSingleSession(sessionId) {
     setEndingSession(true);
     try {
@@ -121,8 +197,8 @@ export default function ProfilePage({
         {feedback && <div className={`alert ${feedback.type}`}>{feedback.text}</div>}
 
         <div className="card profile-banner">
-          <div className="profile-avatar">
-            <UserIcon />
+          <div className="profile-avatar profile-initials">
+            {getInitials(currentUser.fullName)}
           </div>
           <div style={{ flex: 1 }}>
             <h2>{currentUser.fullName}</h2>
@@ -137,15 +213,175 @@ export default function ProfilePage({
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setFeedback(null);
+                setIsEditing((prev) => !prev);
+              }}
+            >
+              {isEditing ? 'Cancel Edit' : 'Edit Profile'}
+            </button>
             <button type="button" className="btn btn-secondary" onClick={onSignOut}>
               <LogoutIcon />
               <span>Logout</span>
             </button>
             <button type="button" className="btn btn-danger-outline" onClick={onSignOutAll}>
-              Logout All Devices
+              Logout All
             </button>
           </div>
         </div>
+
+        {/* Account Information View / Edit */}
+        <section className="card" style={{ marginTop: '1.25rem' }}>
+          <div className="card-title-row" style={{ marginBottom: '0.9rem' }}>
+            <h3>Account Information</h3>
+            <span className="tag-pill">{isEditing ? 'Editing' : 'Verified Details'}</span>
+          </div>
+
+          {isEditing ? (
+            <form onSubmit={handleSaveProfile} noValidate>
+              <div className="form-grid-2">
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-fullname">Full Name *</label>
+                  <input
+                    id="edit-fullname"
+                    type="text"
+                    className="text-input"
+                    value={profileForm.fullName}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, fullName: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-username">Username *</label>
+                  <input
+                    id="edit-username"
+                    type="text"
+                    className="text-input"
+                    value={profileForm.username}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, username: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-email">Email Address (Read-only)</label>
+                  <input
+                    id="edit-email"
+                    type="email"
+                    className="text-input"
+                    value={currentUser.email}
+                    disabled
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-phone">Phone Number</label>
+                  <input
+                    id="edit-phone"
+                    type="tel"
+                    className="text-input"
+                    placeholder="+91 98765 43210"
+                    value={profileForm.phone}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-region">City / Region *</label>
+                  <input
+                    id="edit-region"
+                    type="text"
+                    className="text-input"
+                    value={profileForm.region}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, region: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="edit-interest">Heritage Interest</label>
+                  <select
+                    id="edit-interest"
+                    className="text-input"
+                    value={profileForm.interest}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, interest: e.target.value }))}
+                  >
+                    {HERITAGE_INTERESTS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label className="form-label" htmlFor="edit-bio">Cultural Bio (max 400 chars)</label>
+                <textarea
+                  id="edit-bio"
+                  rows={3}
+                  maxLength={400}
+                  className="text-input"
+                  placeholder="Share your interest in crafts, monuments, folk arts, or regional traditions..."
+                  value={profileForm.bio}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, bio: e.target.value }))}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setIsEditing(false);
+                    setFeedback(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={savingProfile}>
+                  {savingProfile ? 'Saving Changes...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <dl className="profile-details-grid">
+              <div className="detail-item">
+                <dt>Full Name</dt>
+                <dd>{currentUser.fullName}</dd>
+              </div>
+              <div className="detail-item">
+                <dt>Username</dt>
+                <dd>@{currentUser.username || 'not-set'}</dd>
+              </div>
+              <div className="detail-item">
+                <dt>Email Address</dt>
+                <dd>{currentUser.email}</dd>
+              </div>
+              <div className="detail-item">
+                <dt>Phone Number</dt>
+                <dd>{currentUser.phone || 'Not provided'}</dd>
+              </div>
+              <div className="detail-item">
+                <dt>City / Region</dt>
+                <dd>{currentUser.region || 'Not provided'}</dd>
+              </div>
+              <div className="detail-item">
+                <dt>Heritage Interest</dt>
+                <dd>{currentUser.interest || 'Handloom & Crafts'}</dd>
+              </div>
+              <div className="detail-item detail-span-2">
+                <dt>Cultural Bio</dt>
+                <dd>{currentUser.bio || 'No bio added yet. Click "Edit Profile" to tell your story.'}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
 
         <div className="card-grid" style={{ marginTop: '1.25rem' }}>
           <article className="card">

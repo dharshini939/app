@@ -89,6 +89,17 @@ export function fetchCurrentUser() {
   return request('/auth/me');
 }
 
+export function fetchProfile() {
+  return request('/profile');
+}
+
+export function updateProfile(details) {
+  return request('/profile', {
+    method: 'PUT',
+    body: JSON.stringify(details),
+  });
+}
+
 export function fetchSessions() {
   return request('/auth/sessions');
 }

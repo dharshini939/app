@@ -24,9 +24,11 @@ function sanitizeUser(user) {
     phone: user.phone,
     region: user.region,
     interest: user.interest,
+    bio: user.bio || '',
     role: user.role,
     lastLoginAt: user.lastLoginAt,
     createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
   };
 }
 

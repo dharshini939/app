@@ -8,6 +8,7 @@ import {
   logoutAll,
   register,
 } from '../src/controllers/auth.controller.js';
+import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
 import { requireAuth } from '../src/middleware/auth.middleware.js';
 import { UserModel } from '../src/models/user.model.js';
 import {
@@ -243,5 +244,66 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     requireAuth({ headers: { authorization: `Bearer ${sessionTwoToken}` } }, afterAllRes, () => {});
     assert.equal(afterAllRes.statusCode, 401);
     assert.ok(sessionTwoId);
+  });
+
+  it('views and updates authenticated user profile details with validation', () => {
+    const regOne = registerSampleUser();
+    const tokenOne = regOne.body.token;
+
+    const regTwo = createMockRes();
+    register(
+      {
+        body: {
+          fullName: 'Vikram Rao',
+          username: 'vikram_heritage',
+          email: 'vikram@weavora.local',
+          region: 'Mysuru',
+          password: 'Password@123',
+          confirmPassword: 'Password@123',
+        },
+      },
+      regTwo
+    );
+    assert.equal(regTwo.statusCode, 201);
+
+    const authReq = { headers: { authorization: `Bearer ${tokenOne}` } };
+    requireAuth(authReq, createMockRes(), () => {});
+
+    const viewRes = createMockRes();
+    getProfile(authReq, viewRes);
+    assert.equal(viewRes.statusCode, 200);
+    assert.equal(viewRes.body.user.fullName, 'Ananya Krishnan');
+
+    const dupUsernameRes = createMockRes();
+    updateProfile(
+      { ...authReq, body: { username: 'vikram_heritage' } },
+      dupUsernameRes
+    );
+    assert.equal(dupUsernameRes.statusCode, 409);
+
+    const invalidNameRes = createMockRes();
+    updateProfile({ ...authReq, body: { fullName: 'A' } }, invalidNameRes);
+    assert.equal(invalidNameRes.statusCode, 400);
+
+    const updateRes = createMockRes();
+    updateProfile(
+      {
+        ...authReq,
+        body: {
+          fullName: 'Ananya K. Weaver',
+          username: 'ananya_loom',
+          phone: '+91 90000 12345',
+          region: 'Madurai, Tamil Nadu',
+          interest: 'Festivals & Folk Arts',
+          bio: 'Documenting handloom weaving lineages and temple arts.',
+        },
+      },
+      updateRes
+    );
+    assert.equal(updateRes.statusCode, 200);
+    assert.equal(updateRes.body.user.fullName, 'Ananya K. Weaver');
+    assert.equal(updateRes.body.user.username, 'ananya_loom');
+    assert.equal(updateRes.body.user.region, 'Madurai, Tamil Nadu');
+    assert.match(updateRes.body.user.bio, /handloom weaving/i);
   });
 });

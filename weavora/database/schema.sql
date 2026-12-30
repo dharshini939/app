@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   phone VARCHAR(30),
   region VARCHAR(120),
   interest VARCHAR(80),
+  bio TEXT,
   password_hash VARCHAR(255) NOT NULL,
   role VARCHAR(32) NOT NULL DEFAULT 'member',
   is_active BOOLEAN NOT NULL DEFAULT 1,

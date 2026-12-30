@@ -6,6 +6,7 @@ class UserModel {
   final String phone;
   final String region;
   final String interest;
+  final String bio;
   final String role;
 
   const UserModel({
@@ -16,6 +17,7 @@ class UserModel {
     this.phone = '',
     this.region = '',
     this.interest = 'Handloom & Crafts',
+    this.bio = '',
     required this.role,
   });
 
@@ -28,6 +30,7 @@ class UserModel {
       phone: (json['phone'] as String?) ?? '',
       region: (json['region'] as String?) ?? '',
       interest: (json['interest'] as String?) ?? 'Handloom & Crafts',
+      bio: (json['bio'] as String?) ?? '',
       role: (json['role'] as String?) ?? 'member',
     );
   }

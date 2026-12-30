@@ -1,5 +1,5 @@
 /**
- * In-memory user store aligned with database/schema.sql (Phase 6 & 7).
+ * In-memory user store aligned with database/schema.sql (Phase 6–9).
  */
 const users = [];
 
@@ -33,10 +33,12 @@ export const UserModel = {
     email,
     phone = '',
     region = '',
-    interest = 'Crafts',
+    interest = 'Handloom & Crafts',
+    bio = '',
     passwordHash,
     role = 'member',
   }) {
+    const now = new Date().toISOString();
     const newUser = {
       id: users.length + 1,
       fullName: String(fullName).trim(),
@@ -44,15 +46,31 @@ export const UserModel = {
       email: String(email).trim().toLowerCase(),
       phone: String(phone || '').trim(),
       region: String(region || '').trim(),
-      interest: String(interest || 'Crafts').trim(),
+      interest: String(interest || 'Handloom & Crafts').trim(),
+      bio: String(bio || '').trim(),
       passwordHash,
       role,
       isActive: true,
       lastLoginAt: null,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     };
     users.push(newUser);
     return newUser;
+  },
+
+  updateProfile(id, { fullName, username, phone, region, interest, bio }) {
+    const user = this.findById(id);
+    if (!user) return null;
+
+    if (fullName !== undefined) user.fullName = String(fullName).trim();
+    if (username !== undefined) user.username = String(username).trim().toLowerCase();
+    if (phone !== undefined) user.phone = String(phone).trim();
+    if (region !== undefined) user.region = String(region).trim();
+    if (interest !== undefined) user.interest = String(interest).trim();
+    if (bio !== undefined) user.bio = String(bio).trim();
+    user.updatedAt = new Date().toISOString();
+    return user;
   },
 
   updateLastLogin(id) {

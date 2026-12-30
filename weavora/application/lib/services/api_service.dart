@@ -69,6 +69,43 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> fetchProfile(String token) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/profile');
+    final response = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    return _decodeResponse(response);
+  }
+
+  Future<Map<String, dynamic>> updateProfile({
+    required String token,
+    required String fullName,
+    required String username,
+    required String phone,
+    required String region,
+    required String interest,
+    required String bio,
+  }) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/profile');
+    final response = await _client.put(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'fullName': fullName,
+        'username': username,
+        'phone': phone,
+        'region': region,
+        'interest': interest,
+        'bio': bio,
+      }),
+    );
+    return _decodeResponse(response);
+  }
+
   Future<List<Map<String, dynamic>>> fetchSessions(String token) async {
     final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/sessions');
     final response = await _client.get(

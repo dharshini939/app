@@ -5,6 +5,7 @@ import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../widgets/weavora_card.dart';
 import '../widgets/weavora_logo.dart';
+import 'edit_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -35,6 +36,26 @@ class _HomeScreenState extends State<HomeScreen> {
         _authToken = result['token'] as String?;
         _selectedIndex = 3;
       });
+    }
+  }
+
+  Future<void> _openEditProfile() async {
+    if (_currentUser == null || _authToken == null) return;
+    final updated = await Navigator.push<UserModel>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfileScreen(
+          user: _currentUser!,
+          token: _authToken!,
+          apiService: _apiService,
+        ),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() => _currentUser = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully.')),
+      );
     }
   }
 
@@ -116,6 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
             currentUser: _currentUser,
             onOpenLogin: () => _openAuthRoute('/login'),
             onOpenRegister: () => _openAuthRoute('/register'),
+            onEditProfile: _openEditProfile,
             onSignOut: () => _signOut(),
             onSignOutAll: () => _signOut(allDevices: true),
           ),
@@ -390,6 +412,7 @@ class _ProfileTab extends StatelessWidget {
   final UserModel? currentUser;
   final VoidCallback onOpenLogin;
   final VoidCallback onOpenRegister;
+  final VoidCallback onEditProfile;
   final VoidCallback onSignOut;
   final VoidCallback onSignOutAll;
 
@@ -397,6 +420,7 @@ class _ProfileTab extends StatelessWidget {
     required this.currentUser,
     required this.onOpenLogin,
     required this.onOpenRegister,
+    required this.onEditProfile,
     required this.onSignOut,
     required this.onSignOutAll,
   });
@@ -444,13 +468,30 @@ class _ProfileTab extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           WeavoraCard(
-            title: 'Authenticated Session',
-            subtitle: 'Interest: ${currentUser!.interest}${currentUser!.region.isNotEmpty ? " · ${currentUser!.region}" : ""}',
-            icon: Icons.shield_rounded,
+            title: 'Account Details',
+            subtitle:
+                'Phone: ${currentUser!.phone.isNotEmpty ? currentUser!.phone : "Not set"}\n'
+                'Region: ${currentUser!.region.isNotEmpty ? currentUser!.region : "Not set"}\n'
+                'Interest: ${currentUser!.interest}',
+            icon: Icons.badge_rounded,
             tag: currentUser!.role,
           ),
+          if (currentUser!.bio.isNotEmpty)
+            WeavoraCard(
+              title: 'Cultural Bio',
+              subtitle: currentUser!.bio,
+              icon: Icons.auto_stories_rounded,
+              iconColor: AppTheme.secondary,
+              iconBackground: AppTheme.secondarySoft,
+            ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
+            onPressed: onEditProfile,
+            icon: const Icon(Icons.edit_rounded, size: 18),
+            label: const Text('Edit Account Information'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
             onPressed: onSignOut,
             icon: const Icon(Icons.logout_rounded, size: 18),
             label: const Text('Logout Current Session'),
