@@ -181,6 +181,14 @@ export default function DashboardPage({
           <p>Pottery, painting, weaving &amp; crafts</p>
         </button>
 
+        <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('places')}>
+          <div className="card-icon amber">
+            <LandmarkIcon />
+          </div>
+          <h3>Historical Places</h3>
+          <p>Temples, monuments &amp; heritage sites</p>
+        </button>
+
         <button type="button" className="card quick-nav-tile" onClick={() => onNavigate('categories')}>
           <div className="card-icon amber">
             <GridIcon />

@@ -110,6 +110,19 @@ CREATE TABLE IF NOT EXISTS traditional_arts_crafts (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS historical_places (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  name VARCHAR(180) NOT NULL,
+  place_type VARCHAR(64) NOT NULL,
+  location VARCHAR(120) NOT NULL,
+  era_built VARCHAR(120) NOT NULL,
+  description TEXT NOT NULL,
+  architectural_highlights TEXT NOT NULL,
+  cultural_significance TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id);
@@ -120,3 +133,4 @@ CREATE INDEX IF NOT EXISTS idx_village_pillar ON village_traditions (pillar);
 CREATE INDEX IF NOT EXISTS idx_festivals_season ON traditional_festivals (season);
 CREATE INDEX IF NOT EXISTS idx_foods_region ON traditional_foods (region);
 CREATE INDEX IF NOT EXISTS idx_arts_discipline ON traditional_arts_crafts (discipline);
+CREATE INDEX IF NOT EXISTS idx_places_type ON historical_places (place_type);

@@ -13,6 +13,7 @@ import { getDashboard } from '../src/controllers/dashboard.controller.js';
 import { listFestivals } from '../src/controllers/festivals.controller.js';
 import { listTraditionalFoods } from '../src/controllers/foods.controller.js';
 import { listHeritageEntries } from '../src/controllers/heritage.controller.js';
+import { listHistoricalPlaces } from '../src/controllers/places.controller.js';
 import { getProfile, updateProfile } from '../src/controllers/profile.controller.js';
 import { listVillageTraditions } from '../src/controllers/village.controller.js';
 import { optionalAuth, requireAuth } from '../src/middleware/auth.middleware.js';
@@ -428,5 +429,25 @@ describe('Weavora Auth (Registration, Login, JWT & Lockout)', () => {
     assert.equal(searchRes.statusCode, 200);
     assert.equal(searchRes.body.items.length, 1);
     assert.equal(searchRes.body.items[0].discipline, 'Painting');
+  });
+
+  it('serves historical places across temples, monuments, heritage buildings, and cultural locations', () => {
+    const allRes = createMockRes();
+    listHistoricalPlaces({ query: {} }, allRes);
+    assert.equal(allRes.statusCode, 200);
+    assert.equal(allRes.body.placeTypes.length, 5);
+    assert.ok(allRes.body.places.length >= 6);
+
+    const templesRes = createMockRes();
+    listHistoricalPlaces({ query: { type: 'Temples' } }, templesRes);
+    assert.equal(templesRes.statusCode, 200);
+    assert.ok(templesRes.body.places.length >= 2);
+    assert.ok(templesRes.body.places.every((p) => p.placeType === 'Temples'));
+
+    const searchRes = createMockRes();
+    listHistoricalPlaces({ query: { q: 'Hampi' } }, searchRes);
+    assert.equal(searchRes.statusCode, 200);
+    assert.equal(searchRes.body.places.length, 1);
+    assert.equal(searchRes.body.places[0].placeType, 'Monuments');
   });
 });

@@ -359,6 +359,12 @@ class _HomeTab extends StatelessWidget {
           icon: const Icon(Icons.palette_rounded, size: 18),
           label: const Text('Explore Traditional Arts & Crafts'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/historical-places'),
+          icon: const Icon(Icons.account_balance_rounded, size: 18),
+          label: const Text('Explore Historical Places & Temples'),
+        ),
       ],
     );
   }
@@ -468,6 +474,11 @@ class _DashboardTab extends StatelessWidget {
                       onPressed: () => Navigator.pushNamed(context, '/arts-crafts'),
                       icon: const Icon(Icons.palette_rounded, size: 17),
                       label: const Text('Arts & Crafts'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/historical-places'),
+                      icon: const Icon(Icons.account_balance_rounded, size: 17),
+                      label: const Text('Places'),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenAbout,

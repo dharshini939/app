@@ -111,6 +111,14 @@ export function fetchArtsCrafts(discipline = 'All', query = '') {
   return request(`/arts-crafts${qs ? `?${qs}` : ''}`);
 }
 
+export function fetchHistoricalPlaces(placeType = 'All', query = '') {
+  const params = new URLSearchParams();
+  if (placeType && placeType !== 'All') params.set('type', placeType);
+  if (query.trim()) params.set('q', query.trim());
+  const qs = params.toString();
+  return request(`/historical-places${qs ? `?${qs}` : ''}`);
+}
+
 export async function loginUser({ identifier, email, password, rememberMe = false }) {
   const res = await request('/auth/login', {
     method: 'POST',
