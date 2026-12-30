@@ -11,9 +11,45 @@ class ApiService {
   Future<Map<String, dynamic>> checkHealth() async {
     final uri = Uri.parse('${AppConfig.apiBaseUrl}/health');
     final response = await _client.get(uri);
-    if (response.statusCode != 200) {
-      throw Exception('Health check failed: ${response.statusCode}');
+    return _decodeResponse(response);
+  }
+
+  Future<Map<String, dynamic>> register({
+    required String fullName,
+    required String username,
+    required String email,
+    String phone = '',
+    required String region,
+    required String interest,
+    required String password,
+    required String confirmPassword,
+  }) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/auth/register');
+    final response = await _client.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'fullName': fullName,
+        'username': username,
+        'email': email,
+        'phone': phone,
+        'region': region,
+        'interest': interest,
+        'password': password,
+        'confirmPassword': confirmPassword,
+      }),
+    );
+    return _decodeResponse(response);
+  }
+
+  Map<String, dynamic> _decodeResponse(http.Response response) {
+    final body = response.body.isNotEmpty
+        ? jsonDecode(response.body) as Map<String, dynamic>
+        : <String, dynamic>{};
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(body['message'] ?? 'Request failed (${response.statusCode})');
     }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+    return body;
   }
 }

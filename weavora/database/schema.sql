@@ -1,9 +1,13 @@
--- Weavora Phase 1 Canonical Schema
+-- Weavora Canonical Schema (Updated for Phase 6 User Registration)
 
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   full_name VARCHAR(120) NOT NULL,
+  username VARCHAR(60) UNIQUE,
   email VARCHAR(255) NOT NULL UNIQUE,
+  phone VARCHAR(30),
+  region VARCHAR(120),
+  interest VARCHAR(80),
   password_hash VARCHAR(255) NOT NULL,
   role VARCHAR(32) NOT NULL DEFAULT 'member',
   is_active BOOLEAN NOT NULL DEFAULT 1,
@@ -43,6 +47,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
+CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_workspaces_owner_id ON workspaces (owner_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs (user_id);

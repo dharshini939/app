@@ -5,6 +5,7 @@ import CategoriesPage from './pages/CategoriesPage.jsx';
 import ExplorePage from './pages/ExplorePage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
 import { fetchHealth } from './services/api.js';
 
 export default function App() {
@@ -22,6 +23,11 @@ export default function App() {
   function handleOpenCategory(categoryId) {
     setExploreCategory(categoryId || 'All');
     setActiveTab('explore');
+  }
+
+  function handleRegistered(user) {
+    setCurrentUser(user);
+    setActiveTab('profile');
   }
 
   return (
@@ -50,6 +56,13 @@ export default function App() {
             currentUser={currentUser}
             onAuthSuccess={setCurrentUser}
             onSignOut={() => setCurrentUser(null)}
+            onGoToRegister={() => setActiveTab('register')}
+          />
+        )}
+        {activeTab === 'register' && (
+          <RegisterPage
+            onRegisterSuccess={handleRegistered}
+            onGoToSignIn={() => setActiveTab('profile')}
           />
         )}
         {activeTab === 'about' && <AboutPage />}
@@ -69,6 +82,13 @@ export default function App() {
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              className="footer-link-btn"
+              onClick={() => setActiveTab('register')}
+            >
+              Register
+            </button>
           </div>
         </div>
       </footer>

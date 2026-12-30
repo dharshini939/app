@@ -65,7 +65,7 @@ export default function Navbar({ activeTab, onSelectTab, health, currentUser }) 
             {isOnline ? 'Archive Live' : 'API Standby'}
           </span>
 
-          {currentUser && (
+          {currentUser ? (
             <button
               type="button"
               className="btn btn-secondary nav-user-chip"
@@ -73,6 +73,14 @@ export default function Navbar({ activeTab, onSelectTab, health, currentUser }) 
             >
               <UserIcon />
               <span>{currentUser.fullName.split(' ')[0]}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary nav-register-btn"
+              onClick={() => handleNavigate('register')}
+            >
+              Register
             </button>
           )}
 
@@ -104,6 +112,16 @@ export default function Navbar({ activeTab, onSelectTab, health, currentUser }) 
               </button>
             );
           })}
+          {!currentUser && (
+            <button
+              type="button"
+              className={`mobile-nav-item ${activeTab === 'register' ? 'active' : ''}`}
+              onClick={() => handleNavigate('register')}
+            >
+              <UserIcon />
+              <span>Register</span>
+            </button>
+          )}
         </nav>
       )}
     </header>

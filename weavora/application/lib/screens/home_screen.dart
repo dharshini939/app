@@ -378,7 +378,13 @@ class _ProfileTab extends StatelessWidget {
         ElevatedButton.icon(
           onPressed: onOpenLogin,
           icon: const Icon(Icons.login_rounded, size: 18),
-          label: const Text('Sign In / Create Account'),
+          label: const Text('Sign In'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/register'),
+          icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+          label: const Text('Create New Account'),
         ),
       ],
     );
